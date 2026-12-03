@@ -1,10 +1,12 @@
 package domain;
 
 /**
- * Partido que dura unos minutos. Si se acaba el tiempo y van empatados, sigue en muerte súbita: gana
+ * Partido que dura unos minutos. Si se acaba el tiempo y van empatados, sigue
+ * en muerte súbita: gana
  * el siguiente gol.
  */
 public class PorTiempo extends TipoPartido {
+    private static final long serialVersionUID = 1L;
     private static final int SEGUNDOS_POR_MINUTO = 60;
 
     private double segundosRestantes;
@@ -36,7 +38,7 @@ public class PorTiempo extends TipoPartido {
      * Dice si se acabó el tiempo con el marcador empatado.
      *
      * @param golesIzquierdo los goles del jugador de la izquierda
-     * @param golesDerecho los goles del jugador de la derecha
+     * @param golesDerecho   los goles del jugador de la derecha
      * @return true si está en muerte súbita
      */
     public boolean enMuerteSubita(int golesIzquierdo, int golesDerecho) {
@@ -44,8 +46,8 @@ public class PorTiempo extends TipoPartido {
     }
 
     @Override
-    public String getInformacion(int golesIzquierdo, int golesDerecho){
-        if(enMuerteSubita(golesIzquierdo, golesDerecho)){
+    public String getInformacion(int golesIzquierdo, int golesDerecho) {
+        if (enMuerteSubita(golesIzquierdo, golesDerecho)) {
             return "Muerte súbita";
         }
         int segundos = (int) Math.ceil(segundosRestantes);
@@ -66,4 +68,4 @@ public class PorTiempo extends TipoPartido {
     private boolean seAcaboElTiempo() {
         return segundosRestantes == 0;
     }
-}
+}

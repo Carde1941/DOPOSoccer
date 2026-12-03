@@ -7,6 +7,7 @@ import java.io.*;
  * de poder encima.
  */
 public class Balon implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static final double RADIO = 22.0;
     private static final double REBOTE = 0.75;
     private static final double EMPUJE_CABEZA = 250.0;

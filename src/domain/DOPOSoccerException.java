@@ -1,7 +1,11 @@
 package domain;
 
-/** Los errores que el usuario puede ver. Cada constante es un mensaje listo para mostrar. */
+/**
+ * Los errores que el usuario puede ver. Cada constante es un mensaje listo para
+ * mostrar.
+ */
 public class DOPOSoccerException extends Exception {
+    private static final long serialVersionUID = 1L;
     public static final String ESTADISTICA_FUERA_DE_RANGO = "El valor de una estadística debe estar entre 1 y 10";
     public static final String NO_HAY_PARTIDO = "No hay ningun partido en curso para guardar";
     public static final String ERROR_AL_GUARDAR = "No se pudo guardar la partida.";
@@ -32,7 +36,8 @@ public class DOPOSoccerException extends Exception {
      * Crea el error con su mensaje y guarda el error original que lo causó.
      *
      * @param message el mensaje que va a ver el usuario
-     * @param causa el error original que lo provocó, para poder revisarlo después en el registro
+     * @param causa   el error original que lo provocó, para poder revisarlo después
+     *                en el registro
      */
     public DOPOSoccerException(String message, Throwable causa) {
         super(message, causa);

@@ -18,4 +18,4 @@ public class CreadorPorGoles implements CreadorTipoPartido {
     public String describir(int goles) {
         return goles + (goles == 1 ? " gol" : " goles");
     }
-}
+}

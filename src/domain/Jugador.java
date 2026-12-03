@@ -1,11 +1,14 @@
 package domain;
+
 import java.io.*;
 
 /**
- * Un jugador en la cancha: dónde está, cuánta vida tiene, sus goles y puntos, su personaje, su barra
+ * Un jugador en la cancha: dónde está, cuánta vida tiene, sus goles y puntos,
+ * su personaje, su barra
  * de poder, el efecto que tenga encima y quién lo maneja.
  */
-public class Jugador implements Serializable{
+public class Jugador implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static final double DANO_BASE_PATADA = 10.0;
     private static final double DURACION_ATURDIMIENTO = 3.0;
     private static final double ANCHO = 70.0;
@@ -32,18 +35,19 @@ public class Jugador implements Serializable{
      *
      * @param estadisticas las estadísticas del jugador
      */
-    public Jugador(Estadisticas estadisticas){
+    public Jugador(Estadisticas estadisticas) {
         this(estadisticas, new Nigeria());
     }
 
     /**
-     * Crea un jugador con el personaje escogido. Arranca con la vida llena, sin efecto y manejado por
+     * Crea un jugador con el personaje escogido. Arranca con la vida llena, sin
+     * efecto y manejado por
      * una persona.
      *
      * @param estadisticas las estadísticas del jugador
-     * @param personaje el personaje
+     * @param personaje    el personaje
      */
-    public Jugador(Estadisticas estadisticas, Personaje personaje){
+    public Jugador(Estadisticas estadisticas, Personaje personaje) {
         this.estadisticas = estadisticas;
         this.personaje = personaje;
         barra = new BarraPoder();
@@ -61,22 +65,23 @@ public class Jugador implements Serializable{
      *
      * @return el daño
      */
-    public double danoPatada(){
+    public double danoPatada() {
         return DANO_BASE_PATADA * estadisticas.multiplicadorKick();
     }
 
     /**
-     * Le quita vida al jugador. Si llega a cero, queda aturdido unos segundos. Si ya está aturdido, no
+     * Le quita vida al jugador. Si llega a cero, queda aturdido unos segundos. Si
+     * ya está aturdido, no
      * le pasa nada.
      *
      * @param dano cuánta vida le quita
      */
-    public void recibirDano(double dano){
-        if(estaAturdido()){
+    public void recibirDano(double dano) {
+        if (estaAturdido()) {
             return;
-        } else{
+        } else {
             vida = Math.max(vida - dano, 0);
-            if(vida == 0){
+            if (vida == 0) {
                 tiempoAturdido = DURACION_ATURDIMIENTO;
             }
         }
@@ -88,25 +93,26 @@ public class Jugador implements Serializable{
      *
      * @return true si está aturdido
      */
-    public boolean estaAturdido(){
+    public boolean estaAturdido() {
         return tiempoAturdido > 0;
     }
 
     /**
-     * Avanza todo lo del jugador que depende del tiempo: la barra de poder, el efecto, el aturdimiento
+     * Avanza todo lo del jugador que depende del tiempo: la barra de poder, el
+     * efecto, el aturdimiento
      * y la patada. Cuando el aturdimiento se acaba, recupera toda la vida.
      *
      * @param segundos cuánto tiempo pasó desde la última vez, en segundos
      */
-    public void actualizar(double segundos){
+    public void actualizar(double segundos) {
         barra.actualizar(segundos);
         efecto.actualizar(segundos);
-        if(efecto.haTerminado()){
+        if (efecto.haTerminado()) {
             efecto = new SinEfecto();
         }
-        if(estaAturdido()){
+        if (estaAturdido()) {
             tiempoAturdido -= segundos;
-            if(tiempoAturdido <= 0){
+            if (tiempoAturdido <= 0) {
                 tiempoAturdido = 0;
                 vida = estadisticas.vidaMaxima();
             }
@@ -120,7 +126,7 @@ public class Jugador implements Serializable{
      * @param x la posición de izquierda a derecha
      * @param y la posición de arriba hacia abajo (en pantalla, y crece hacia abajo)
      */
-    public void colocar(double x, double y){
+    public void colocar(double x, double y) {
         this.x = x;
         this.y = y;
         vy = 0;
@@ -129,29 +135,31 @@ public class Jugador implements Serializable{
     }
 
     /** Salta, si está en el suelo y nada se lo impide. */
-    public void saltar(){
-        if(enSuelo && !estaAturdido() && efecto.puedeSaltar()){
+    public void saltar() {
+        if (enSuelo && !estaAturdido() && efecto.puedeSaltar()) {
             vy = -IMPULSO_SALTO_BASE * estadisticas.multiplicadorJump();
             enSuelo = false;
         }
     }
 
     /**
-     * Mueve al jugador según hacia dónde camina, la gravedad y su efecto, sin dejarlo salirse de la
+     * Mueve al jugador según hacia dónde camina, la gravedad y su efecto, sin
+     * dejarlo salirse de la
      * cancha.
      *
      * @param segundos cuánto tiempo pasó desde la última vez, en segundos
-     * @param cancha la cancha donde se juega
+     * @param cancha   la cancha donde se juega
      */
-    public void moverse(double segundos, Cancha cancha){
+    public void moverse(double segundos, Cancha cancha) {
         enSuelo = false;
-        if(!estaAturdido() && efecto.puedeMoverse()){
-            x += direccion * VELOCIDAD_BASE * estadisticas.multiplicadorSpeed() * efecto.getFactorVelocidad() * segundos;
+        if (!estaAturdido() && efecto.puedeMoverse()) {
+            x += direccion * VELOCIDAD_BASE * estadisticas.multiplicadorSpeed() * efecto.getFactorVelocidad()
+                    * segundos;
         }
         x += efecto.getArrastre() * segundos;
         vy += cancha.getGravedad() * segundos;
         y += vy * segundos;
-        if(y + ALTO > cancha.getSuelo()){
+        if (y + ALTO > cancha.getSuelo()) {
             y = cancha.getSuelo() - ALTO;
             vy = 0;
             enSuelo = true;
@@ -162,16 +170,16 @@ public class Jugador implements Serializable{
     /**
      * Si los dos jugadores se están tocando, los separa para que no se atraviesen.
      *
-     * @param otro el otro jugador
+     * @param otro   el otro jugador
      * @param cancha la cancha donde se juega
      */
-    public void chocarCon(Jugador otro, Cancha cancha){
-        if(!ocupaZona(otro.x, otro.y, otro.getAncho(), otro.getAlto())){
+    public void chocarCon(Jugador otro, Cancha cancha) {
+        if (!ocupaZona(otro.x, otro.y, otro.getAncho(), otro.getAlto())) {
             return;
         }
         double solapeX = Math.min(x + ANCHO, otro.x + otro.getAncho()) - Math.max(x, otro.x);
         double solapeY = Math.min(y + ALTO, otro.y + otro.getAlto()) - Math.max(y, otro.y);
-        if(solapeY < solapeX){
+        if (solapeY < solapeX) {
             Jugador arriba = (y < otro.y) ? this : otro;
             Jugador abajo = (arriba == this) ? otro : this;
             arriba.pararseSobre(abajo);
@@ -182,19 +190,19 @@ public class Jugador implements Serializable{
         }
     }
 
-    private void pararseSobre(Jugador otro){
+    private void pararseSobre(Jugador otro) {
         y = otro.y - ALTO;
         vy = 0;
         enSuelo = true;
     }
 
-    private static void separar(Jugador izquierdo, Jugador derecho, double solape, Cancha cancha){
+    private static void separar(Jugador izquierdo, Jugador derecho, double solape, Cancha cancha) {
         izquierdo.x -= solape / 2;
         derecho.x += solape / 2;
         izquierdo.limitarA(cancha);
         derecho.limitarA(cancha);
-        if(izquierdo.x + izquierdo.getAncho() > derecho.x){
-            if(izquierdo.x <= 0){
+        if (izquierdo.x + izquierdo.getAncho() > derecho.x) {
+            if (izquierdo.x <= 0) {
                 derecho.x = izquierdo.x + izquierdo.getAncho();
             } else {
                 izquierdo.x = derecho.x - izquierdo.getAncho();
@@ -202,14 +210,17 @@ public class Jugador implements Serializable{
         }
     }
 
-    private void limitarA(Cancha cancha){
+    private void limitarA(Cancha cancha) {
         x = Math.max(x, 0);
         x = Math.min(x, cancha.getAncho() - ANCHO);
     }
 
-    /** Empieza una patada, si no está aturdido, no está pateando ya y su efecto lo deja. */
-    public void patear(){
-        if(!estaAturdido() && !estaPateando() && efecto.puedePatear()){
+    /**
+     * Empieza una patada, si no está aturdido, no está pateando ya y su efecto lo
+     * deja.
+     */
+    public void patear() {
+        if (!estaAturdido() && !estaPateando() && efecto.puedePatear()) {
             tiempoPatada = DURACION_PATADA;
             patadaPendiente = true;
         }
@@ -220,17 +231,18 @@ public class Jugador implements Serializable{
      *
      * @return true si está pateando
      */
-    public boolean estaPateando(){
+    public boolean estaPateando() {
         return tiempoPatada > 0;
     }
 
     /**
-     * Avisa una sola vez que hay una patada nueva, para que el partido la revise solo una vez.
+     * Avisa una sola vez que hay una patada nueva, para que el partido la revise
+     * solo una vez.
      *
      * @return true si había una patada sin revisar
      */
-    public boolean consumirPatada(){
-        if(patadaPendiente){
+    public boolean consumirPatada() {
+        if (patadaPendiente) {
             patadaPendiente = false;
             return true;
         }
@@ -240,16 +252,19 @@ public class Jugador implements Serializable{
     /**
      * Patea el balón con la patada normal.
      *
-     * @param balon el balón
+     * @param balon   el balón
      * @param sentido 1 si sale hacia la derecha y -1 si sale hacia la izquierda
      */
-    public void patearBalon(Balon balon, int sentido){
+    public void patearBalon(Balon balon, int sentido) {
         tiro.impulsar(balon, sentido);
     }
 
-    /** Activa el poder: si la barra está llena, el jugador queda con el aura y la barra se vacía. */
-    public void activarPoder(){
-        if(barra.estaLlena() && !conAura && !estaAturdido()){
+    /**
+     * Activa el poder: si la barra está llena, el jugador queda con el aura y la
+     * barra se vacía.
+     */
+    public void activarPoder() {
+        if (barra.estaLlena() && !conAura && !estaAturdido()) {
             conAura = true;
             barra.vaciar();
         }
@@ -260,18 +275,19 @@ public class Jugador implements Serializable{
      *
      * @return true si tiene el aura
      */
-    public boolean tieneAura(){
+    public boolean tieneAura() {
         return conAura;
     }
 
     /**
-     * Lanza el tiro de poder de su personaje: impulsa el balón y le carga el daño y el efecto que le
+     * Lanza el tiro de poder de su personaje: impulsa el balón y le carga el daño y
+     * el efecto que le
      * va a dejar al rival.
      *
-     * @param balon el balón
+     * @param balon   el balón
      * @param sentido 1 si sale hacia la derecha y -1 si sale hacia la izquierda
      */
-    public void lanzarPoder(Balon balon, int sentido){
+    public void lanzarPoder(Balon balon, int sentido) {
         conAura = false;
         Tiro tiroPoder = personaje.crearTiroPoder();
         tiroPoder.impulsar(balon, sentido);
@@ -282,10 +298,10 @@ public class Jugador implements Serializable{
     /**
      * Le pone un efecto al jugador. Si ya tenía uno, el nuevo lo reemplaza.
      *
-     * @param nuevo el efecto nuevo
+     * @param nuevo   el efecto nuevo
      * @param partido el partido que se está jugando
      */
-    public void aplicarEfecto(Efecto nuevo, Partido partido){
+    public void aplicarEfecto(Efecto nuevo, Partido partido) {
         efecto = nuevo;
         efecto.alEmpezar(this, partido);
     }
@@ -295,7 +311,7 @@ public class Jugador implements Serializable{
      *
      * @param impulso qué tan fuerte sale hacia arriba
      */
-    public void lanzarArriba(double impulso){
+    public void lanzarArriba(double impulso) {
         vy = -impulso;
         enSuelo = false;
     }
@@ -306,10 +322,10 @@ public class Jugador implements Serializable{
      * @param zonaX dónde empieza la zona, de izquierda a derecha
      * @param zonaY dónde empieza la zona, de arriba hacia abajo
      * @param ancho el ancho
-     * @param alto el alto
+     * @param alto  el alto
      * @return true si lo toca
      */
-    public boolean ocupaZona(double zonaX, double zonaY, double ancho, double alto){
+    public boolean ocupaZona(double zonaX, double zonaY, double ancho, double alto) {
         return x < zonaX + ancho && x + ANCHO > zonaX && y < zonaY + alto && y + ALTO > zonaY;
     }
 
@@ -318,17 +334,17 @@ public class Jugador implements Serializable{
      *
      * @param controlador quién va a manejar al jugador: una persona o una máquina
      */
-    public void setControlador(Controlador controlador){
+    public void setControlador(Controlador controlador) {
         this.controlador = controlador;
     }
 
     /**
      * Le pregunta a su controlador qué hacer.
      *
-     * @param partido el partido que se está jugando
+     * @param partido  el partido que se está jugando
      * @param segundos cuánto tiempo pasó desde la última vez, en segundos
      */
-    public void decidir(Partido partido, double segundos){
+    public void decidir(Partido partido, double segundos) {
         controlador.decidir(this, partido, segundos);
     }
 
@@ -337,27 +353,27 @@ public class Jugador implements Serializable{
      *
      * @return true si se maneja con el teclado
      */
-    public boolean usaTeclado(){
+    public boolean usaTeclado() {
         return controlador.usaTeclado();
     }
 
     /** Empieza a caminar hacia la izquierda. */
-    public void moverIzquierda(){
+    public void moverIzquierda() {
         direccion = -1;
     }
 
     /** Empieza a caminar hacia la derecha. */
-    public void moverDerecha(){
+    public void moverDerecha() {
         direccion = 1;
     }
 
     /** Deja de caminar. */
-    public void detenerse(){
+    public void detenerse() {
         direccion = 0;
     }
 
     /** Le suma un gol. */
-    public void anotarGol(){
+    public void anotarGol() {
         goles += 1;
     }
 
@@ -366,12 +382,14 @@ public class Jugador implements Serializable{
      *
      * @param cantidad cuántos puntos
      */
-    public void sumarPuntos(int cantidad){
+    public void sumarPuntos(int cantidad) {
         puntos += cantidad;
     }
 
-    /** Le avisa que le metieron un gol, para darle el empujón en la barra de poder. */
-    public void recibirGol(){
+    /**
+     * Le avisa que le metieron un gol, para darle el empujón en la barra de poder.
+     */
+    public void recibirGol() {
         barra.recibirGol();
     }
 
@@ -380,7 +398,7 @@ public class Jugador implements Serializable{
      *
      * @return la vida
      */
-    public double getVida(){
+    public double getVida() {
         return vida;
     }
 
@@ -389,7 +407,7 @@ public class Jugador implements Serializable{
      *
      * @return los goles
      */
-    public int getGoles(){
+    public int getGoles() {
         return goles;
     }
 
@@ -398,7 +416,7 @@ public class Jugador implements Serializable{
      *
      * @return los puntos
      */
-    public int getPuntos(){
+    public int getPuntos() {
         return puntos;
     }
 
@@ -407,7 +425,7 @@ public class Jugador implements Serializable{
      *
      * @return la barra
      */
-    public BarraPoder getBarra(){
+    public BarraPoder getBarra() {
         return barra;
     }
 
@@ -416,7 +434,7 @@ public class Jugador implements Serializable{
      *
      * @return las estadísticas
      */
-    public Estadisticas getEstadisticas(){
+    public Estadisticas getEstadisticas() {
         return estadisticas;
     }
 
@@ -425,7 +443,7 @@ public class Jugador implements Serializable{
      *
      * @return el personaje
      */
-    public Personaje getPersonaje(){
+    public Personaje getPersonaje() {
         return personaje;
     }
 
@@ -434,7 +452,7 @@ public class Jugador implements Serializable{
      *
      * @param personaje el personaje nuevo
      */
-    public void setPersonaje(Personaje personaje){
+    public void setPersonaje(Personaje personaje) {
         this.personaje = personaje;
     }
 
@@ -443,7 +461,7 @@ public class Jugador implements Serializable{
      *
      * @return el efecto; nunca es null
      */
-    public Efecto getEfecto(){
+    public Efecto getEfecto() {
         return efecto;
     }
 
@@ -452,7 +470,7 @@ public class Jugador implements Serializable{
      *
      * @return la posición horizontal
      */
-    public double getX(){
+    public double getX() {
         return x;
     }
 
@@ -461,7 +479,7 @@ public class Jugador implements Serializable{
      *
      * @return la posición vertical
      */
-    public double getY(){
+    public double getY() {
         return y;
     }
 
@@ -470,7 +488,7 @@ public class Jugador implements Serializable{
      *
      * @return el ancho
      */
-    public double getAncho(){
+    public double getAncho() {
         return ANCHO;
     }
 
@@ -479,7 +497,7 @@ public class Jugador implements Serializable{
      *
      * @return el alto
      */
-    public double getAlto(){
+    public double getAlto() {
         return ALTO;
     }
 
@@ -488,7 +506,7 @@ public class Jugador implements Serializable{
      *
      * @return true si está en el suelo
      */
-    public boolean estaEnSuelo(){
+    public boolean estaEnSuelo() {
         return enSuelo;
     }
 }

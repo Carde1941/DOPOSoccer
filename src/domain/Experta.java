@@ -8,6 +8,7 @@ package domain;
  * de su arco.
  */
 public class Experta extends Maquina {
+    private static final long serialVersionUID = 1L;
     private static final int VENTAJA_PARA_DEFENDER = 2;
     private final Maquina defensiva = new Defensiva();
 
