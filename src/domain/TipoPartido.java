@@ -19,6 +19,19 @@ public abstract class TipoPartido implements Serializable {
     };
 
     /**
+     * Avisa que alguien metió un gol, después de sumarlo y de poner el balón para
+     * el saque. Por
+     * defecto no hace nada; un tipo de partido puede usarlo para cambiar algo, por
+     * ejemplo el
+     * rival.
+     *
+     * @param partido  el partido donde pasó el gol
+     * @param anotador el jugador que metió el gol
+     */
+    public void alAnotarGol(Partido partido, Jugador anotador) {
+    }
+
+    /**
      * Dice si el partido ya terminó con este marcador.
      *
      * @param golesIzquierdo los goles del jugador de la izquierda

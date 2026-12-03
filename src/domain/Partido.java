@@ -152,16 +152,39 @@ public class Partido implements Serializable {
 
     private void verificarGol() {
         if (cancha.entroEnArcoIzquierdo(balon)) {
-            jugadorDerecho.anotarGol();
-            jugadorIzquierdo.recibirGol();
-            reiniciarSaque();
+            anotar(jugadorDerecho, jugadorIzquierdo);
         }
 
         if (cancha.entroEnArcoDerecho(balon)) {
-            jugadorIzquierdo.anotarGol();
-            jugadorDerecho.recibirGol();
-            reiniciarSaque();
+            anotar(jugadorIzquierdo, jugadorDerecho);
         }
+    }
+
+    private void anotar(Jugador anotador, Jugador receptor) {
+        anotador.anotarGol();
+        receptor.recibirGol();
+        reiniciarSaque();
+        tipoPartido.alAnotarGol(this, anotador);
+    }
+
+    /**
+     * Saca a un jugador de la cancha y pone a otro en su lugar, del mismo lado.
+     * Después se hace el
+     * saque desde el centro.
+     *
+     * @param saliente el jugador que sale
+     * @param entrante el jugador que entra
+     * @throws IllegalArgumentException si el que sale no está jugando este partido
+     */
+    public void reemplazar(Jugador saliente, Jugador entrante) {
+        if (saliente == jugadorIzquierdo) {
+            jugadorIzquierdo = entrante;
+        } else if (saliente == jugadorDerecho) {
+            jugadorDerecho = entrante;
+        } else {
+            throw new IllegalArgumentException("El jugador que sale no está en el partido");
+        }
+        reiniciarSaque();
     }
 
     private void reiniciarSaque() {
