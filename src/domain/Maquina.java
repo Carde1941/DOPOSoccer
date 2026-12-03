@@ -26,7 +26,7 @@ public abstract class Maquina implements Controlador {
         if (espera > 0) {
             return;
         }
-        espera = SEGUNDOS_POR_DECISION;
+        espera = getSegundosPorDecision();
         jugar(propio, partido);
     }
 
@@ -103,6 +103,10 @@ public abstract class Maquina implements Controlador {
      */
     protected double centroDe(Jugador jugador) {
         return jugador.getX() + jugador.getAncho() / 2;
+    }
+
+    protected double getSegundosPorDecision(){
+        return SEGUNDOS_POR_DECISION;
     }
 
     private boolean tieneCerca(Jugador propio, Balon balon) {
