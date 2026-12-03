@@ -12,8 +12,6 @@ import java.util.List;
 public class Partido implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final double ALTURA_SAQUE = 100.0;
-    private static final int PUNTOS_GANADOR = 100;
-    private static final int PUNTOS_PERDEDOR = 25;
     private static final double ALCANCE_PIE = 60.0;
     private static final double ALTO_PIE = 50.0;
     private static final double VELOCIDAD_FALSOS = 700.0;
@@ -195,30 +193,16 @@ public class Partido implements Serializable {
 
     private void finalizar() {
         terminado = true;
-        Jugador ganador = getGanador();
-        if (ganador == null) {
-            jugadorDerecho.sumarPuntos(PUNTOS_PERDEDOR);
-            jugadorIzquierdo.sumarPuntos(PUNTOS_PERDEDOR);
-        } else {
-            Jugador perdedor = (ganador == jugadorIzquierdo) ? jugadorDerecho : jugadorIzquierdo;
-            ganador.sumarPuntos(PUNTOS_GANADOR);
-            perdedor.sumarPuntos(PUNTOS_PERDEDOR);
-        }
+        getResultado().repartirPuntos();
     }
 
     /**
-     * El jugador que tiene más goles.
+     * Cómo va el partido, o cómo quedó si ya terminó. Lo decide el tipo de partido.
      *
-     * @return el jugador, o null si van empatados
+     * @return el resultado: una victoria o un empate
      */
-    public Jugador getGanador() {
-        if (jugadorDerecho.getGoles() > jugadorIzquierdo.getGoles()) {
-            return jugadorDerecho;
-        } else if (jugadorDerecho.getGoles() < jugadorIzquierdo.getGoles()) {
-            return jugadorIzquierdo;
-        } else {
-            return null;
-        }
+    public Resultado getResultado() {
+        return tipoPartido.decidirResultado(jugadorIzquierdo, jugadorDerecho);
     }
 
     /**
