@@ -24,6 +24,7 @@ import domain.DOPOSoccerException;
 public class PantallaPicadito extends PanelConFondo {
     private static final String JUGADOR_VS_JUGADOR = "Jugador vs Jugador";
     private static final String JUGADOR_VS_MAQUINA = "Jugador vs Máquina";
+    private static final int CANTIDAD_INICIAL = 2;
     private static final List<String> MODALIDADES = List.of(JUGADOR_VS_JUGADOR, JUGADOR_VS_MAQUINA);
     private static final List<Lado> LADOS = List.of(new Lado(DOPOSoccer.DERECHO, "Derecha"),
         new Lado(DOPOSoccer.IZQUIERDO, "Izquierda"));
@@ -88,7 +89,7 @@ public class PantallaPicadito extends PanelConFondo {
         tipo = new Selector<>(ventana.getJuego().getTiposPartido());
         cantidad = new Selector<>(cantidadesDe(tipo.getValor()));
         resolucion = new Selector<>(RESOLUCIONES);
-        cantidad.seleccionar(new Cantidad(2, "2 minutos"));
+        seleccionarCantidadInicial();
         resolucion.seleccionar(RESOLUCIONES.get(2));
         modalidad.alCambiar(this::revisarModalidad);
         tipo.alCambiar(() -> cantidad.setOpciones(cantidadesDe(tipo.getValor())));
@@ -141,6 +142,14 @@ public class PantallaPicadito extends PanelConFondo {
 
     private boolean esContraMaquina() {
         return modalidad.getValor().equals(JUGADOR_VS_MAQUINA);
+    }
+
+    private void seleccionarCantidadInicial() {
+        for (Cantidad opcion : cantidadesDe(tipo.getValor())) {
+            if (opcion.valor() == CANTIDAD_INICIAL) {
+                cantidad.seleccionar(opcion);
+            }
+        }
     }
 
     private List<Cantidad> cantidadesDe(String tipoPartido) {

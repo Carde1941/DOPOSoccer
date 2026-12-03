@@ -27,7 +27,6 @@ public class VistaMarcador implements Vista {
     private static final int MARGEN = 16;
     private static final int ALTO = 114;
     private static final Font ESTADO = Estilo.NORMAL.deriveFont(14f);
-    private static final String SIN_EFECTO = "Ninguno";
 
     @Override
     public void dibujar(Graphics2D g2, DOPOSoccer juego) {
@@ -80,7 +79,7 @@ public class VistaMarcador implements Vista {
         if (juego.estaAturdido(lado)) {
             texto = "ATURDIDO";
             color = Estilo.PELIGRO;
-        } else if (!efecto.equals(SIN_EFECTO)) {
+        } else if (juego.tieneEfecto(lado)) {
             texto = efecto.toUpperCase();
             color = Estilo.PELIGRO;
         } else if (juego.tieneAura(lado)) {

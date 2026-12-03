@@ -74,6 +74,15 @@ public abstract class Efecto implements Serializable {
     }
 
     /**
+     * Dice si de verdad le está pasando algo al jugador.
+     *
+     * @return true; solo SinEfecto dice false
+     */
+    public boolean estaActivo() {
+        return true;
+    }
+
+    /**
      * Dice si el jugador puede caminar.
      *
      * @return true si puede
