@@ -1,14 +1,18 @@
 package domain;
+
 import java.io.*;
 
-/** El balón del partido. Sabe dónde está, qué tan rápido va y si lleva un tiro de poder encima. */
-public class Balon implements Serializable{
+/**
+ * El balón del partido. Sabe dónde está, qué tan rápido va y si lleva un tiro
+ * de poder encima.
+ */
+public class Balon implements Serializable {
     private static final double RADIO = 22.0;
     private static final double REBOTE = 0.75;
     private static final double EMPUJE_CABEZA = 250.0;
     private static final double EMPUJE_LATERAL = 150.0;
     private double x, y, vx, vy;
-    private TiroPoder poder;
+    private Poder poder;
 
     /**
      * Crea el balón quieto en un punto de la cancha.
@@ -16,51 +20,55 @@ public class Balon implements Serializable{
      * @param x la posición de izquierda a derecha
      * @param y la posición de arriba hacia abajo (en pantalla, y crece hacia abajo)
      */
-    public Balon(double x, double y){
+    public Balon(double x, double y) {
         this.x = x;
         this.y = y;
         vx = 0;
         vy = 0;
+        poder = new SinPoder();
     }
 
     /**
      * Le cambia la velocidad al balón de golpe, como cuando alguien lo patea.
      *
-     * @param vx la velocidad de izquierda a derecha (negativa va hacia la izquierda)
+     * @param vx la velocidad de izquierda a derecha (negativa va hacia la
+     *           izquierda)
      * @param vy la velocidad de arriba hacia abajo (negativa va hacia arriba)
      */
-    public void aplicarImpulso(double vx, double vy){
+    public void aplicarImpulso(double vx, double vy) {
         this.vx = vx;
         this.vy = vy;
     }
 
     /**
-     * Pone el balón quieto en un punto y le quita el poder que llevara. Se usa para el saque después
+     * Pone el balón quieto en un punto y le quita el poder que llevara. Se usa para
+     * el saque después
      * de un gol.
      *
      * @param x la posición de izquierda a derecha
      * @param y la posición de arriba hacia abajo (en pantalla, y crece hacia abajo)
      */
-    public void reiniciar(double x, double y){
+    public void reiniciar(double x, double y) {
         this.x = x;
         this.y = y;
         vx = 0;
         vy = 0;
-        poder = null;
+        poder = new SinPoder();
     }
 
     /**
-     * Le pone al balón un tiro de poder, que lleva encima hasta que golpee a alguien o se acabe.
+     * Le pone al balón un tiro de poder, que lleva encima hasta que golpee a
+     * alguien o se acabe.
      *
      * @param poder el tiro de poder que va a llevar el balón
      */
-    public void cargarPoder(TiroPoder poder){
+    public void cargarPoder(Poder poder) {
         this.poder = poder;
     }
 
     /** Le quita al balón el tiro de poder que llevaba. */
-    public void quitarPoder(){
-        poder = null;
+    public void quitarPoder() {
+        poder = new SinPoder();
     }
 
     /**
@@ -68,119 +76,119 @@ public class Balon implements Serializable{
      *
      * @return true si lleva uno
      */
-    public boolean tienePoder(){
-        return poder != null;
+    public boolean tienePoder() {
+        return poder.estaActivo();
     }
 
     /**
      * El tiro de poder que lleva el balón.
      *
-     * @return el tiro de poder, o null si no lleva ninguno
+     * @return el tipo de tiro de poder que lleva.
      */
-    public TiroPoder getPoder(){
+    public Poder getPoder() {
         return poder;
     }
 
     /**
-     * Mueve el balón un poquito: le aplica la gravedad, lo hace rebotar en el suelo, el techo y las
-     * paredes, y lo va frenando. Si lleva un tiro de poder, también le descuenta el tiempo. Si pega en
+     * Mueve el balón un poquito: le aplica la gravedad, lo hace rebotar en el
+     * suelo, el techo y las
+     * paredes, y lo va frenando. Si lleva un tiro de poder, también le descuenta el
+     * tiempo. Si pega en
      * una pared de los lados, pierde el poder.
      *
      * @param segundos cuánto tiempo pasó desde la última vez, en segundos
-     * @param cancha la cancha donde se juega
+     * @param cancha   la cancha donde se juega
      */
-    public void actualizar(double segundos, Cancha cancha){
-        double factorGravedad = 1;
-        if(poder != null){
-            factorGravedad = poder.getFactorGravedad();
-            poder.actualizar(segundos);
-            if(poder.haTerminado()){
-                poder = null;
-            }
+    public void actualizar(double segundos, Cancha cancha) {
+        double factorGravedad = poder.getFactorGravedad();
+        poder.actualizar(segundos);
+        if (poder.haTerminado()) {
+            poder = new SinPoder();
         }
         vy += cancha.getGravedad() * factorGravedad * segundos;
         x += vx * segundos;
         y += vy * segundos;
 
-        if(y + RADIO > cancha.getSuelo()){
+        if (y + RADIO > cancha.getSuelo()) {
             y = cancha.getSuelo() - RADIO;
             vy = -vy * REBOTE;
         }
 
-        if(y - RADIO < 0){
+        if (y - RADIO < 0) {
             y = RADIO;
             vy = -vy * REBOTE;
         }
 
-        if(x - RADIO < 0){
+        if (x - RADIO < 0) {
             x = RADIO;
             vx = -vx * REBOTE;
-            poder = null;
+            poder = new SinPoder();
         }
 
-        if(x + RADIO > cancha.getAncho()){
+        if (x + RADIO > cancha.getAncho()) {
             x = cancha.getAncho() - RADIO;
             vx = -vx * REBOTE;
-            poder = null;
+            poder = new SinPoder();
         }
         aplicarFriccion(segundos, cancha);
     }
 
-/**
- * Hace rebotar el balón si se metió en un rectángulo, por ejemplo un travesaño. Si no lo está tocando,
- * no pasa nada.
- *
- * @param zonaX dónde empieza la zona, de izquierda a derecha
- * @param zonaY dónde empieza la zona, de arriba hacia abajo
- * @param ancho el ancho
- * @param alto el alto
- */
-public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
-    double cercanoX = Math.max(zonaX, Math.min(x, zonaX + ancho));
-    double cercanoY = Math.max(zonaY, Math.min(y, zonaY + alto));
-    double dx = x - cercanoX;
-    double dy = y - cercanoY;
-    double distancia = Math.sqrt(dx * dx + dy * dy);
-    if (distancia >= RADIO){
-        return;
+    /**
+     * Hace rebotar el balón si se metió en un rectángulo, por ejemplo un travesaño.
+     * Si no lo está tocando,
+     * no pasa nada.
+     *
+     * @param zonaX dónde empieza la zona, de izquierda a derecha
+     * @param zonaY dónde empieza la zona, de arriba hacia abajo
+     * @param ancho el ancho
+     * @param alto  el alto
+     */
+    public void rebotarEn(double zonaX, double zonaY, double ancho, double alto) {
+        double cercanoX = Math.max(zonaX, Math.min(x, zonaX + ancho));
+        double cercanoY = Math.max(zonaY, Math.min(y, zonaY + alto));
+        double dx = x - cercanoX;
+        double dy = y - cercanoY;
+        double distancia = Math.sqrt(dx * dx + dy * dy);
+        if (distancia >= RADIO) {
+            return;
+        }
+        double nx;
+        double ny;
+        if (distancia == 0) {
+            nx = 0;
+            ny = vy > 0 ? -1 : 1;
+            cercanoY = vy > 0 ? zonaY : zonaY + alto;
+        } else {
+            nx = dx / distancia;
+            ny = dy / distancia;
+        }
+        x = cercanoX + nx * RADIO;
+        y = cercanoY + ny * RADIO;
+        double velocidadNormal = vx * nx + vy * ny;
+        if (velocidadNormal < 0) {
+            vx -= (1 + REBOTE) * velocidadNormal * nx;
+            vy -= (1 + REBOTE) * velocidadNormal * ny;
+        }
     }
-    double nx;
-    double ny;
-    if (distancia==0){
-        nx = 0;
-        ny = vy > 0 ? -1 : 1;
-        cercanoY =vy > 0 ? zonaY : zonaY + alto;
-    } else{
-        nx = dx / distancia;
-        ny = dy / distancia;
-    }
-    x = cercanoX + nx * RADIO;
-    y = cercanoY + ny * RADIO;
-    double velocidadNormal = vx * nx + vy * ny;
-    if (velocidadNormal <0){
-        vx -= (1 + REBOTE) * velocidadNormal * nx;
-        vy -= (1 + REBOTE) * velocidadNormal * ny;
-    }
-}
-
 
     /**
-     * Hace rebotar el balón si toca a un jugador: si le cae en la cabeza sale hacia arriba, y si lo
-     * toca de lado sale hacia ese lado. No rebota en quien lanzó el tiro de poder que lleva.
+     * Hace rebotar el balón si toca a un jugador: si le cae en la cabeza sale hacia
+     * arriba, y si lo
+     * toca de lado sale hacia ese lado. No rebota en quien lanzó el tiro de poder
+     * que lleva.
      *
      * @param jugador el jugador contra el que puede chocar
      */
-    public void chocarCon(Jugador jugador){
-        if(!toca(jugador) || (poder != null && poder.esDe(jugador))){
+    public void chocarCon(Jugador jugador) {
+        if (!toca(jugador) || poder.esDe(jugador)) {
             return;
-        }
-        else{
-            if(y < jugador.getY()){
+        } else {
+            if (y < jugador.getY()) {
                 y = jugador.getY() - RADIO;
                 vy = -Math.abs(vy) * REBOTE - EMPUJE_CABEZA;
-            } else if(x < jugador.getX() + jugador.getAncho() / 2){
+            } else if (x < jugador.getX() + jugador.getAncho() / 2) {
                 x = jugador.getX() - RADIO;
-                vx = -Math.abs(vx) * REBOTE -EMPUJE_LATERAL;
+                vx = -Math.abs(vx) * REBOTE - EMPUJE_LATERAL;
             } else {
                 x = jugador.getX() + jugador.getAncho() + RADIO;
                 vx = Math.abs(vx) * REBOTE + EMPUJE_LATERAL;
@@ -194,7 +202,7 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      * @param cancha la cancha donde se juega
      * @return true si está en el suelo
      */
-    public boolean estaEnElSuelo(Cancha cancha){
+    public boolean estaEnElSuelo(Cancha cancha) {
         return y + RADIO >= cancha.getSuelo();
     }
 
@@ -203,7 +211,7 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      *
      * @return la posición horizontal del centro
      */
-    public double getX(){
+    public double getX() {
         return x;
     }
 
@@ -212,7 +220,7 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      *
      * @return la posición vertical del centro
      */
-    public double getY(){
+    public double getY() {
         return y;
     }
 
@@ -221,7 +229,7 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      *
      * @return la velocidad horizontal; negativa si va hacia la izquierda
      */
-    public double getVx(){
+    public double getVx() {
         return vx;
     }
 
@@ -230,7 +238,7 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      *
      * @return la velocidad vertical; negativa si va subiendo
      */
-    public double getVy(){
+    public double getVy() {
         return vy;
     }
 
@@ -239,7 +247,7 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      *
      * @return el radio
      */
-    public double getRadio(){
+    public double getRadio() {
         return RADIO;
     }
 
@@ -248,7 +256,7 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      *
      * @return un número entre 0 y 1; 0.75 quiere decir que conserva el 75 %
      */
-    public double getRebote(){
+    public double getRebote() {
         return REBOTE;
     }
 
@@ -258,14 +266,14 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      * @param zonaX dónde empieza la zona, de izquierda a derecha
      * @param zonaY dónde empieza la zona, de arriba hacia abajo
      * @param ancho el ancho
-     * @param alto el alto
+     * @param alto  el alto
      * @return true si lo toca
      */
     public boolean tocaZona(double zonaX, double zonaY, double ancho, double alto) {
-    return x + RADIO > zonaX
-        && x - RADIO < zonaX + ancho
-        && y + RADIO > zonaY
-        && y - RADIO < zonaY + alto;
+        return x + RADIO > zonaX
+                && x - RADIO < zonaX + ancho
+                && y + RADIO > zonaY
+                && y - RADIO < zonaY + alto;
     }
 
     /**
@@ -275,10 +283,10 @@ public void rebotarEn(double zonaX, double zonaY, double ancho, double alto){
      * @return true si lo toca
      */
     public boolean toca(Jugador jugador) {
-    return tocaZona(jugador.getX(), jugador.getY(), jugador.getAncho(), jugador.getAlto());
+        return tocaZona(jugador.getX(), jugador.getY(), jugador.getAncho(), jugador.getAlto());
     }
 
-    private void aplicarFriccion(double segundos, Cancha cancha){
+    private void aplicarFriccion(double segundos, Cancha cancha) {
         Friccion friccion = estaEnElSuelo(cancha) ? cancha.getFriccionSuelo() : cancha.getFriccionAire();
         vx = friccion.frenar(vx, segundos);
     }
