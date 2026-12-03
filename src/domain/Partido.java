@@ -10,6 +10,7 @@ import java.util.List;
  * poderes, cuenta los goles y decide si ya terminó.
  */
 public class Partido implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static final double ALTURA_SAQUE = 100.0;
     private static final int PUNTOS_GANADOR = 100;
     private static final int PUNTOS_PERDEDOR = 25;

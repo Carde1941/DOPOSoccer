@@ -6,9 +6,10 @@ import java.io.Serializable;
  * así nunca hay que preguntar si es null.
  */
 public interface Poder extends Serializable{
-
+    
     /**
      * Descuenta el tiempo que le queda.
+
      *
      * @param segundos cuánto tiempo pasó desde la última vez, en segundos
      */

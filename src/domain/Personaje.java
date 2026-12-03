@@ -1,11 +1,14 @@
 package domain;
+
 import java.io.Serializable;
 
 /**
- * Un personaje que se puede escoger. Cada uno dice cómo sale su tiro de poder y qué efecto le deja al
+ * Un personaje que se puede escoger. Cada uno dice cómo sale su tiro de poder y
+ * qué efecto le deja al
  * rival.
  */
-public abstract class Personaje implements Serializable{
+public abstract class Personaje implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     /**
      * El nombre del personaje.

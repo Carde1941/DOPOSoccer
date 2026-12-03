@@ -1,23 +1,25 @@
 package domain;
 
 /**
- * Cuando el jugador no tiene ningún efecto encima. Así el jugador siempre tiene un efecto y nunca hay
+ * Cuando el jugador no tiene ningún efecto encima. Así el jugador siempre tiene
+ * un efecto y nunca hay
  * que preguntar si es null.
  */
-public class SinEfecto extends Efecto{
+public class SinEfecto extends Efecto {
+    private static final long serialVersionUID = 1L;
 
     /** Crea el efecto vacío. */
-    public SinEfecto(){
+    public SinEfecto() {
         super(0);
     }
 
     @Override
-    public String getDescripcion(){
+    public String getDescripcion() {
         return "No le pasa nada.";
     }
 
     @Override
-    public String getNombre(){
+    public String getNombre() {
         return "Ninguno";
     }
 
@@ -27,7 +29,7 @@ public class SinEfecto extends Efecto{
      * @return siempre false
      */
     @Override
-    public boolean haTerminado(){
+    public boolean haTerminado() {
         return false;
     }
 }
