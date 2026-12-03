@@ -41,6 +41,16 @@ public class SinPoderTest {
     }
 
     @Test
+    public void unJugadorNuevoNoDeberiaTenerEfectoActivo() {
+        assertFalse(jugador.getEfecto().estaActivo());
+    }
+
+    @Test
+    public void unEfectoRecibidoDeberiaEstarActivo() {
+        assertTrue(new Electrocutado().estaActivo());
+    }
+
+    @Test
     public void elBalonDeberiaQuedarSinPoderAlQuitarlo() {
         Balon balon = new Balon(100, 100);
         balon.cargarPoder(new TiroPoder(jugador, 10, new SinEfecto(), 1));

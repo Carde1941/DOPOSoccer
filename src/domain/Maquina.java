@@ -1,9 +1,9 @@
 package domain;
 
 /**
- * Lo que tienen en común las máquinas: cada décima de segundo miran el partido
- * y deciden qué hacer.
- * Cada máquina define su forma de jugar en jugar.
+ * Lo que tienen en común las máquinas: cada cierto tiempo miran el partido y
+ * deciden qué hacer. Cada máquina define su forma de jugar en jugar y, si
+ * quiere, cada cuánto decide.
  */
 public abstract class Maquina implements Controlador {
     private static final long serialVersionUID = 1L;
@@ -105,6 +105,12 @@ public abstract class Maquina implements Controlador {
         return jugador.getX() + jugador.getAncho() / 2;
     }
 
+    /**
+     * Cada cuánto decide la máquina. Por defecto es cada décima de segundo; una
+     * máquina puede cambiarlo.
+     *
+     * @return los segundos que pasan entre una decisión y otra
+     */
     protected double getSegundosPorDecision(){
         return SEGUNDOS_POR_DECISION;
     }

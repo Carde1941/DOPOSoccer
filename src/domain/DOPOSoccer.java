@@ -1,11 +1,6 @@
 package domain;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-import java.io.FileInputStream;
-import java.io.ObjectInputStream;
 
 import java.util.List;
 
@@ -277,6 +272,16 @@ public class DOPOSoccer {
      */
     public String getEfecto(int jugador) {
         return jugador(jugador).getEfecto().getNombre();
+    }
+
+    /**
+     * Dice si el jugador tiene encima el efecto de un poder.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return true si tiene uno
+     */
+    public boolean tieneEfecto(int jugador) {
+        return jugador(jugador).getEfecto().estaActivo();
     }
 
     /**
@@ -573,12 +578,7 @@ public class DOPOSoccer {
         if (partido == null) {
             throw new DOPOSoccerException(DOPOSoccerException.NO_HAY_PARTIDO);
         }
-        try (FileOutputStream escritura = new FileOutputStream(archivo);
-                ObjectOutputStream salida = new ObjectOutputStream(escritura)) {
-            salida.writeObject(partido);
-        } catch (IOException e) {
-            throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_GUARDAR, e);
-        }
+        Archivo.escribir(partido, archivo, DOPOSoccerException.ERROR_AL_GUARDAR);
     }
 
     /**
@@ -589,18 +589,12 @@ public class DOPOSoccer {
      * @throws DOPOSoccerException si no se pudo leer el archivo o no es una partida
      */
     public void abrir(File archivo) throws DOPOSoccerException {
-        try (FileInputStream lectura = new FileInputStream(archivo);
-                ObjectInputStream entrada = new ObjectInputStream(lectura)) {
-            Object leido = entrada.readObject();
-            if (!(leido instanceof Partido)) {
-                throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PARTIDA);
-            }
-            partido = (Partido) leido;
-            puntosEntregados = partido.haTerminado();
-        } catch (IOException | ClassNotFoundException e) {
-            throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_ABRIR, e);
+        Object leido = Archivo.leer(archivo, DOPOSoccerException.ERROR_AL_ABRIR);
+        if (!(leido instanceof Partido)) {
+            throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PARTIDA);
         }
-
+        partido = (Partido) leido;
+        puntosEntregados = partido.haTerminado();
     }
 
     /**
@@ -711,12 +705,7 @@ public class DOPOSoccer {
      * @throws DOPOSoccerException si no se pudo escribir el archivo
      */
     public void guardarProgreso(File archivo) throws DOPOSoccerException {
-        try (FileOutputStream escritura = new FileOutputStream(archivo);
-                ObjectOutputStream salida = new ObjectOutputStream(escritura)) {
-            salida.writeObject(perfiles);
-        } catch (IOException e) {
-            throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_GUARDAR_PROGRESO, e);
-        }
+        Archivo.escribir(perfiles, archivo, DOPOSoccerException.ERROR_AL_GUARDAR_PROGRESO);
     }
 
     /**
@@ -726,18 +715,13 @@ public class DOPOSoccer {
      * @throws DOPOSoccerException si no se pudo leer el archivo o no es un progreso
      */
     public void abrirProgreso(File archivo) throws DOPOSoccerException {
-        try (FileInputStream lectura = new FileInputStream(archivo);
-                ObjectInputStream entrada = new ObjectInputStream(lectura)) {
-            Object leido = entrada.readObject();
-            if (!(leido instanceof Perfil[]) || ((Perfil[]) leido).length != perfiles.length) {
-                throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PROGRESO);
-            }
-            Perfil[] leidos = (Perfil[]) leido;
-            perfiles[IZQUIERDO] = leidos[IZQUIERDO];
-            perfiles[DERECHO] = leidos[DERECHO];
-        } catch (IOException | ClassNotFoundException e) {
-            throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_ABRIR_PROGRESO, e);
+        Object leido = Archivo.leer(archivo, DOPOSoccerException.ERROR_AL_ABRIR_PROGRESO);
+        if (!(leido instanceof Perfil[]) || ((Perfil[]) leido).length != perfiles.length) {
+            throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PROGRESO);
         }
+        Perfil[] leidos = (Perfil[]) leido;
+        perfiles[IZQUIERDO] = leidos[IZQUIERDO];
+        perfiles[DERECHO] = leidos[DERECHO];
     }
 
     private void entregarPuntos() {

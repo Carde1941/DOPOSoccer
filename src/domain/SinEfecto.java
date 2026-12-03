@@ -24,6 +24,16 @@ public class SinEfecto extends Efecto {
     }
 
     /**
+     * No le está pasando nada al jugador: está normal.
+     *
+     * @return siempre false
+     */
+    @Override
+    public boolean estaActivo() {
+        return false;
+    }
+
+    /**
      * Nunca termina: el jugador se queda así hasta que lo golpee un poder.
      *
      * @return siempre false
