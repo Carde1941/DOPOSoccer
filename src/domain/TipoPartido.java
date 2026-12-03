@@ -32,6 +32,25 @@ public abstract class TipoPartido implements Serializable {
     }
 
     /**
+     * Decide cómo quedó el partido. Por defecto gana quien tenga más goles, y si
+     * tienen los mismos
+     * es empate. Un tipo de partido con otras reglas puede cambiarlo.
+     *
+     * @param izquierdo el jugador de la izquierda
+     * @param derecho   el jugador de la derecha
+     * @return el resultado
+     */
+    public Resultado decidirResultado(Jugador izquierdo, Jugador derecho) {
+        if (izquierdo.getGoles() > derecho.getGoles()) {
+            return new Victoria(izquierdo, derecho);
+        }
+        if (derecho.getGoles() > izquierdo.getGoles()) {
+            return new Victoria(derecho, izquierdo);
+        }
+        return new Empate(izquierdo, derecho);
+    }
+
+    /**
      * Dice si el partido ya terminó con este marcador.
      *
      * @param golesIzquierdo los goles del jugador de la izquierda

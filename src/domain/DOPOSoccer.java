@@ -545,14 +545,14 @@ public class DOPOSoccer {
      * @return IZQUIERDO, DERECHO o EMPATE
      */
     public int getGanador() {
-        Jugador ganador = partido.getGanador();
-        if (ganador == null) {
-            return EMPATE;
-        }
-        if (ganador == partido.getJugadorIzquierdo()) {
+        Resultado resultado = partido.getResultado();
+        if (resultado.gano(partido.getJugadorIzquierdo())) {
             return IZQUIERDO;
         }
-        return DERECHO;
+        if (resultado.gano(partido.getJugadorDerecho())) {
+            return DERECHO;
+        }
+        return EMPATE;
     }
 
     private Jugador jugador(int jugador) {

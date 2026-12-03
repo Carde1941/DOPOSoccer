@@ -28,7 +28,7 @@ public class FinPartidoTest {
         Partido partido = new Partido(izquierdo, derecho, new PorGoles(3));
         assertFalse(partido.haTerminado());
         assertFalse(partido.estaPausado());
-        assertNull(partido.getGanador());
+        assertInstanceOf(Empate.class, partido.getResultado());
     }
 
     @Test
@@ -36,7 +36,7 @@ public class FinPartidoTest {
         Partido partido = new Partido(izquierdo, derecho, new PorGoles(1));
         golEnArcoIzquierdo(partido);
         assertTrue(partido.haTerminado());
-        assertSame(derecho, partido.getGanador());
+        assertTrue(partido.getResultado().gano(derecho));
     }
 
     @Test
@@ -97,7 +97,7 @@ public class FinPartidoTest {
         Partido partido = new Partido(izquierdo, derecho, new PorGoles(3));
         partido.terminar();
         assertTrue(partido.haTerminado());
-        assertNull(partido.getGanador());
+        assertInstanceOf(Empate.class, partido.getResultado());
         assertEquals(25, izquierdo.getPuntos());
         assertEquals(25, derecho.getPuntos());
     }
@@ -123,7 +123,7 @@ public class FinPartidoTest {
         }
         golEnArcoIzquierdo(partido);
         assertTrue(partido.haTerminado());
-        assertSame(derecho, partido.getGanador());
+        assertTrue(partido.getResultado().gano(derecho));
     }
 
     @Test
