@@ -20,10 +20,10 @@ public class Catalogo {
     private static final Map<String, Supplier<Personaje>> PERSONAJES = new LinkedHashMap<>();
 
     static {
-        PERSONAJES.put("Corea del Sur", Corea::new);
-        PERSONAJES.put("Camerún", Camerun::new);
-        PERSONAJES.put("Nigeria", Nigeria::new);
-        PERSONAJES.put("Estados Unidos", EstadosUnidos::new);
+        registrarPersonaje(Corea::new );
+        registrarPersonaje(Camerun::new );
+        registrarPersonaje(Nigeria::new );
+        registrarPersonaje(EstadosUnidos::new );
         MAQUINAS.put("Torpe", Torpe::new);
         MAQUINAS.put("Ofensiva", Ofensiva::new);
         MAQUINAS.put("Defensiva", Defensiva::new);
@@ -33,6 +33,14 @@ public class Catalogo {
     }
 
     private Catalogo() {
+    }
+
+    private static void registrarPersonaje(Supplier<Personaje> creador){
+        String nombre = creador.get().getNombre();
+        if (PERSONAJES.containsKey(nombre)){
+            throw new IllegalStateException("Hay dos personajes llamados " + nombre);
+        }
+        PERSONAJES.put(nombre, creador);
     }
 
     /**
