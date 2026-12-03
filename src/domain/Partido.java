@@ -2,6 +2,7 @@ package domain;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -332,9 +333,9 @@ public class Partido implements Serializable {
     /**
      * Los balones falsos que hay en la cancha.
      *
-     * @return la lista; está vacía si no hay
+     * @return ventana a la lista; está vacía si no hay
      */
     public List<Balon> getBalonesFalsos() {
-        return balonesFalsos;
+        return Collections.unmodifiableList(balonesFalsos);
     }
 }
