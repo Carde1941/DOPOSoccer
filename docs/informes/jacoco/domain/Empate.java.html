@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Empate.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Empate.java</span></div><h1>Empate.java</h1><pre class="source lang-java linenums">package domain;
+
+/**
+ * Un partido sin ganador. Es el objeto nulo de {@link Resultado}: nadie ganó y
+ * los dos se llevan los
+ * puntos de participar.
+ */
+public class Empate extends Resultado {
+    private final Jugador uno;
+    private final Jugador otro;
+
+    /**
+     * Crea el empate.
+     *
+     * @param uno  uno de los jugadores
+     * @param otro el otro jugador
+     */
+<span class="fc" id="L18">    public Empate(Jugador uno, Jugador otro) {</span>
+<span class="fc" id="L19">        this.uno = uno;</span>
+<span class="fc" id="L20">        this.otro = otro;</span>
+<span class="fc" id="L21">    }</span>
+
+    /**
+     * En un empate nadie gana.
+     *
+     * @param jugador el jugador
+     * @return false
+     */
+    @Override
+    public boolean gano(Jugador jugador) {
+<span class="fc" id="L31">        return false;</span>
+    }
+
+    /** Les da a los dos los puntos de participar. */
+    @Override
+    public void repartirPuntos() {
+<span class="fc" id="L37">        uno.sumarPuntos(PUNTOS_PARTICIPACION);</span>
+<span class="fc" id="L38">        otro.sumarPuntos(PUNTOS_PARTICIPACION);</span>
+<span class="fc" id="L39">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

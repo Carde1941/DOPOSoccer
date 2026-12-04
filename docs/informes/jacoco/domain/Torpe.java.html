@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Torpe.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Torpe.java</span></div><h1>Torpe.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.util.Random;
+
+/**
+ * Máquina que juega al azar: cada cierto tiempo hace cualquier cosa sin mirar
+ * el partido.
+ */
+public class Torpe extends Maquina {
+    private static final long serialVersionUID = 1L;
+    private static final double SEGUNDOS_POR_DECISION = 0.4;
+    private static final int ACCIONES = 6;
+    private final Random azar;
+
+    /** Crea la máquina con azar de verdad. */
+    public Torpe() {
+<span class="fc" id="L17">        this(new Random());</span>
+<span class="fc" id="L18">    }</span>
+
+    /**
+     * Crea la máquina con un azar escogido. Sirve en las pruebas para saber qué va
+     * a hacer.
+     *
+     * @param azar de dónde saca los números al azar
+     */
+<span class="fc" id="L26">    public Torpe(Random azar) {</span>
+<span class="fc" id="L27">        this.azar = azar;</span>
+<span class="fc" id="L28">    }</span>
+
+    @Override
+    public void jugar(Jugador propio, Partido partido) {
+<span class="pc bpc" id="L32" title="4 of 6 branches missed.">        switch (azar.nextInt(ACCIONES)) {</span>
+<span class="nc" id="L33">            case 0 -&gt; propio.moverIzquierda();</span>
+<span class="fc" id="L34">            case 1 -&gt; propio.moverDerecha();</span>
+<span class="nc" id="L35">            case 2 -&gt; propio.detenerse();</span>
+<span class="nc" id="L36">            case 3 -&gt; propio.saltar();</span>
+<span class="fc" id="L37">            case 4 -&gt; propio.activarPoder();</span>
+<span class="nc" id="L38">            default -&gt; propio.patear();</span>
+        }
+<span class="fc" id="L40">    }</span>
+
+    @Override
+    protected double getSegundosPorDecision(){
+<span class="fc" id="L44">        return SEGUNDOS_POR_DECISION;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

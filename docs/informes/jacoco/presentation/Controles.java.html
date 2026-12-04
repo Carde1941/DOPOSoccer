@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Controles.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">Controles.java</span></div><h1>Controles.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.event.KeyEvent;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import domain.DOPOSoccer;
+
+/** Las teclas de un jugador. Traduce lo que se presiona en el teclado a órdenes para el juego. */
+public class Controles {
+    public static final int PAUSA = KeyEvent.VK_P;
+    public static final int GUARDAR = KeyEvent.VK_G;
+    public static final int TERMINAR = KeyEvent.VK_ESCAPE;
+    public static final String MOVER_IZQUIERDA = &quot;Mover a la izquierda&quot;;
+    public static final String MOVER_DERECHA = &quot;Mover a la derecha&quot;;
+    public static final String SALTAR = &quot;Saltar&quot;;
+    public static final String PATEAR = &quot;Patear&quot;;
+    public static final String PODER = &quot;Activar poder&quot;;
+
+    private int jugador;
+    private int izquierda;
+    private int derecha;
+    private int saltar;
+    private int patear;
+    private int poder;
+    private boolean izquierdaPresionada;
+    private boolean derechaPresionada;
+
+    /**
+     * Crea los controles con las teclas escogidas.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param izquierda la tecla para ir a la izquierda
+     * @param derecha la tecla para ir a la derecha
+     * @param saltar la tecla para saltar
+     * @param patear la tecla para patear
+     * @param poder la tecla para activar el poder
+     */
+<span class="nc" id="L39">    public Controles(int jugador, int izquierda, int derecha, int saltar, int patear, int poder){</span>
+<span class="nc" id="L40">        this.jugador = jugador;</span>
+<span class="nc" id="L41">        this.izquierda = izquierda;</span>
+<span class="nc" id="L42">        this.derecha = derecha;</span>
+<span class="nc" id="L43">        this.saltar = saltar;</span>
+<span class="nc" id="L44">        this.patear = patear;</span>
+<span class="nc" id="L45">        this.poder = poder;</span>
+<span class="nc" id="L46">    }</span>
+
+    /**
+     * Las teclas del jugador de la izquierda: A y D para moverse, W para saltar, espacio para patear y
+     * S para el poder.
+     *
+     * @return los controles
+     */
+    public static Controles izquierdo(){
+<span class="nc" id="L55">        return new Controles(DOPOSoccer.IZQUIERDO, KeyEvent.VK_A, KeyEvent.VK_D, KeyEvent.VK_W, KeyEvent.VK_SPACE, KeyEvent.VK_S);</span>
+    }
+
+    /**
+     * Las teclas del jugador de la derecha: las flechas para moverse y saltar, K para patear y la
+     * flecha de abajo para el poder.
+     *
+     * @return los controles
+     */
+    public static Controles derecho(){
+<span class="nc" id="L65">        return new Controles(DOPOSoccer.DERECHO, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT, KeyEvent.VK_UP, KeyEvent.VK_K, KeyEvent.VK_DOWN);</span>
+    }
+
+    /**
+     * Las teclas de un jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return los controles de ese jugador
+     */
+    public static Controles de(int jugador){
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        if (jugador == DOPOSoccer.IZQUIERDO){</span>
+<span class="nc" id="L76">            return izquierdo();</span>
+        }
+<span class="nc" id="L78">        return derecho();</span>
+    }
+
+    /**
+     * El nombre de una tecla como se lee en el teclado.
+     *
+     * @param tecla el código de la tecla
+     * @return el nombre, por ejemplo &quot;Espacio&quot;
+     */
+    public static String nombre(int tecla){
+<span class="nc" id="L88">        return KeyEvent.getKeyText(tecla);</span>
+    }
+
+    /**
+     * A qué jugador pertenecen estas teclas.
+     *
+     * @return IZQUIERDO o DERECHO
+     */
+    public int getJugador(){
+<span class="nc" id="L97">        return jugador;</span>
+    }
+
+    /**
+     * Qué tecla hace cada acción, para mostrarlas en pantalla.
+     *
+     * @return cada acción con el nombre de su tecla
+     */
+    public Map&lt;String, String&gt; getTeclas(){
+<span class="nc" id="L106">        Map&lt;String, String&gt; teclas = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L107">        teclas.put(MOVER_IZQUIERDA, nombre(izquierda));</span>
+<span class="nc" id="L108">        teclas.put(MOVER_DERECHA, nombre(derecha));</span>
+<span class="nc" id="L109">        teclas.put(SALTAR, nombre(saltar));</span>
+<span class="nc" id="L110">        teclas.put(PATEAR, nombre(patear));</span>
+<span class="nc" id="L111">        teclas.put(PODER, nombre(poder));</span>
+<span class="nc" id="L112">        return teclas;</span>
+    }
+
+    /**
+     * Le dice al juego lo que hay que hacer cuando se presiona una tecla. Si la tecla no es de este
+     * jugador, no hace nada.
+     *
+     * @param tecla el código de la tecla
+     * @param juego el juego; la pantalla le pide a él toda la información
+     */
+    public void presionar(int tecla, DOPOSoccer juego){
+<span class="nc bnc" id="L123" title="All 2 branches missed.">        if (tecla == izquierda){</span>
+<span class="nc" id="L124">            izquierdaPresionada = true;</span>
+<span class="nc" id="L125">            juego.moverIzquierda(jugador);</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        } else if (tecla == derecha){</span>
+<span class="nc" id="L127">            derechaPresionada = true;</span>
+<span class="nc" id="L128">            juego.moverDerecha(jugador);</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        } else if (tecla == saltar){</span>
+<span class="nc" id="L130">            juego.saltar(jugador);</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">        } else if (tecla == patear){</span>
+<span class="nc" id="L132">            juego.patear(jugador);</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        } else if (tecla == poder){</span>
+<span class="nc" id="L134">            juego.activarPoder(jugador);</span>
+        }
+<span class="nc" id="L136">    }</span>
+
+    /**
+     * Cuando se suelta una flecha, el jugador sigue hacia el otro lado si esa tecla sigue presionada;
+     * si no, se detiene.
+     *
+     * @param tecla el código de la tecla
+     * @param juego el juego; la pantalla le pide a él toda la información
+     */
+    public void soltar(int tecla, DOPOSoccer juego){
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        if (tecla == izquierda){</span>
+<span class="nc" id="L147">            izquierdaPresionada = false;</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">        } else if (tecla == derecha){</span>
+<span class="nc" id="L149">            derechaPresionada = false;</span>
+        } else{
+<span class="nc" id="L151">            return;</span>
+        }
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        if (izquierdaPresionada){</span>
+<span class="nc" id="L154">            juego.moverIzquierda(jugador);</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        } else if (derechaPresionada){</span>
+<span class="nc" id="L156">            juego.moverDerecha(jugador);</span>
+        } else{
+<span class="nc" id="L158">            juego.detenerse(jugador);</span>
+        }
+<span class="nc" id="L160">    }</span>
+
+    /**
+     * Hace como si se hubieran soltado todas las teclas. Se usa al pausar, para que nadie quede
+     * caminando solo.
+     *
+     * @param juego el juego; la pantalla le pide a él toda la información
+     */
+    public void soltarTodo(DOPOSoccer juego){
+<span class="nc" id="L169">        izquierdaPresionada = false;</span>
+<span class="nc" id="L170">        derechaPresionada = false;</span>
+<span class="nc" id="L171">        juego.detenerse(jugador);</span>
+<span class="nc" id="L172">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -12,7 +12,7 @@ import java.io.ObjectOutputStream;
  * partidas y para el progreso de los jugadores. Solo se puede usar dentro del
  * dominio.
  */
-class Archivo {
+final class Archivo {
 
     private Archivo() {
     }

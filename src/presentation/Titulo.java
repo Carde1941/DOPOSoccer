@@ -5,6 +5,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.Locale;
 
 import javax.swing.JComponent;
 
@@ -18,7 +19,7 @@ public class Titulo extends JComponent {
      * @param texto lo que dice
      */
     public Titulo(String texto) {
-        this.texto = texto.toUpperCase();
+        this.texto = texto.toUpperCase(Locale.ROOT);
         setFont(Estilo.TITULO);
         setPreferredSize(new Dimension(600, 58));
     }

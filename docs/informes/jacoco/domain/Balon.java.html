@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Balon.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Balon.java</span></div><h1>Balon.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.*;
+
+/**
+ * El balón del partido. Sabe dónde está, qué tan rápido va y si lleva un tiro
+ * de poder encima.
+ */
+public class Balon implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private static final double RADIO = 22.0;
+    private static final double REBOTE = 0.75;
+    private static final double EMPUJE_CABEZA = 250.0;
+    private static final double EMPUJE_LATERAL = 150.0;
+    private double x;
+    private double y;
+    private double vx;
+    private double vy;
+    private Poder poder;
+
+    /**
+     * Crea el balón quieto en un punto de la cancha.
+     *
+     * @param x la posición de izquierda a derecha
+     * @param y la posición de arriba hacia abajo (en pantalla, y crece hacia abajo)
+     */
+<span class="fc" id="L27">    public Balon(double x, double y) {</span>
+<span class="fc" id="L28">        this.x = x;</span>
+<span class="fc" id="L29">        this.y = y;</span>
+<span class="fc" id="L30">        vx = 0;</span>
+<span class="fc" id="L31">        vy = 0;</span>
+<span class="fc" id="L32">        poder = new SinPoder();</span>
+<span class="fc" id="L33">    }</span>
+
+    /**
+     * Le cambia la velocidad al balón de golpe, como cuando alguien lo patea.
+     *
+     * @param vx la velocidad de izquierda a derecha (negativa va hacia la
+     *           izquierda)
+     * @param vy la velocidad de arriba hacia abajo (negativa va hacia arriba)
+     */
+    public void aplicarImpulso(double vx, double vy) {
+<span class="fc" id="L43">        this.vx = vx;</span>
+<span class="fc" id="L44">        this.vy = vy;</span>
+<span class="fc" id="L45">    }</span>
+
+    /**
+     * Pone el balón quieto en un punto y le quita el poder que llevara. Se usa para
+     * el saque después
+     * de un gol.
+     *
+     * @param x la posición de izquierda a derecha
+     * @param y la posición de arriba hacia abajo (en pantalla, y crece hacia abajo)
+     */
+    public void reiniciar(double x, double y) {
+<span class="fc" id="L56">        this.x = x;</span>
+<span class="fc" id="L57">        this.y = y;</span>
+<span class="fc" id="L58">        vx = 0;</span>
+<span class="fc" id="L59">        vy = 0;</span>
+<span class="fc" id="L60">        poder = new SinPoder();</span>
+<span class="fc" id="L61">    }</span>
+
+    /**
+     * Le pone al balón un tiro de poder, que lleva encima hasta que golpee a
+     * alguien o se acabe.
+     *
+     * @param poder el tiro de poder que va a llevar el balón
+     */
+    public void cargarPoder(Poder poder) {
+<span class="fc" id="L70">        this.poder = poder;</span>
+<span class="fc" id="L71">    }</span>
+
+    /** Le quita al balón el tiro de poder que llevaba. */
+    public void quitarPoder() {
+<span class="fc" id="L75">        poder = new SinPoder();</span>
+<span class="fc" id="L76">    }</span>
+
+    /**
+     * Dice si el balón lleva un tiro de poder encima.
+     *
+     * @return true si lleva uno
+     */
+    public boolean tienePoder() {
+<span class="fc" id="L84">        return poder.estaActivo();</span>
+    }
+
+    /**
+     * El tiro de poder que lleva el balón.
+     *
+     * @return el tipo de tiro de poder que lleva.
+     */
+    public Poder getPoder() {
+<span class="fc" id="L93">        return poder;</span>
+    }
+
+    /**
+     * Mueve el balón un poquito: le aplica la gravedad, lo hace rebotar en el
+     * suelo, el techo y las
+     * paredes, y lo va frenando. Si lleva un tiro de poder, también le descuenta el
+     * tiempo. Si pega en
+     * una pared de los lados, pierde el poder.
+     *
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     * @param cancha   la cancha donde se juega
+     */
+    public void actualizar(double segundos, Cancha cancha) {
+<span class="fc" id="L107">        double factorGravedad = poder.getFactorGravedad();</span>
+<span class="fc" id="L108">        poder.actualizar(segundos);</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        if (poder.haTerminado()) {</span>
+<span class="nc" id="L110">            poder = new SinPoder();</span>
+        }
+<span class="fc" id="L112">        vy += cancha.getGravedad() * factorGravedad * segundos;</span>
+<span class="fc" id="L113">        x += vx * segundos;</span>
+<span class="fc" id="L114">        y += vy * segundos;</span>
+
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        if (y + RADIO &gt; cancha.getSuelo()) {</span>
+<span class="fc" id="L117">            y = cancha.getSuelo() - RADIO;</span>
+<span class="fc" id="L118">            vy = -vy * REBOTE;</span>
+        }
+
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (y - RADIO &lt; 0) {</span>
+<span class="fc" id="L122">            y = RADIO;</span>
+<span class="fc" id="L123">            vy = -vy * REBOTE;</span>
+        }
+
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (x - RADIO &lt; 0) {</span>
+<span class="fc" id="L127">            x = RADIO;</span>
+<span class="fc" id="L128">            vx = -vx * REBOTE;</span>
+<span class="fc" id="L129">            poder = new SinPoder();</span>
+        }
+
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (x + RADIO &gt; cancha.getAncho()) {</span>
+<span class="fc" id="L133">            x = cancha.getAncho() - RADIO;</span>
+<span class="fc" id="L134">            vx = -vx * REBOTE;</span>
+<span class="fc" id="L135">            poder = new SinPoder();</span>
+        }
+<span class="fc" id="L137">        aplicarFriccion(segundos, cancha);</span>
+<span class="fc" id="L138">    }</span>
+
+    /**
+     * Hace rebotar el balón si se metió en un rectángulo, por ejemplo un travesaño.
+     * Si no lo está tocando,
+     * no pasa nada.
+     *
+     * @param zonaX dónde empieza la zona, de izquierda a derecha
+     * @param zonaY dónde empieza la zona, de arriba hacia abajo
+     * @param ancho el ancho
+     * @param alto  el alto
+     */
+    public void rebotarEn(double zonaX, double zonaY, double ancho, double alto) {
+<span class="fc" id="L151">        double cercanoX = Math.max(zonaX, Math.min(x, zonaX + ancho));</span>
+<span class="fc" id="L152">        double cercanoY = Math.max(zonaY, Math.min(y, zonaY + alto));</span>
+<span class="fc" id="L153">        double dx = x - cercanoX;</span>
+<span class="fc" id="L154">        double dy = y - cercanoY;</span>
+<span class="fc" id="L155">        double distancia = Math.sqrt(dx * dx + dy * dy);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        if (distancia &gt;= RADIO) {</span>
+<span class="fc" id="L157">            return;</span>
+        }
+        double nx;
+        double ny;
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        if (distancia == 0) {</span>
+<span class="nc" id="L162">            nx = 0;</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">            ny = vy &gt; 0 ? -1 : 1;</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">            cercanoY = vy &gt; 0 ? zonaY : zonaY + alto;</span>
+        } else {
+<span class="fc" id="L166">            nx = dx / distancia;</span>
+<span class="fc" id="L167">            ny = dy / distancia;</span>
+        }
+<span class="fc" id="L169">        x = cercanoX + nx * RADIO;</span>
+<span class="fc" id="L170">        y = cercanoY + ny * RADIO;</span>
+<span class="fc" id="L171">        double velocidadNormal = vx * nx + vy * ny;</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">        if (velocidadNormal &lt; 0) {</span>
+<span class="fc" id="L173">            vx -= (1 + REBOTE) * velocidadNormal * nx;</span>
+<span class="fc" id="L174">            vy -= (1 + REBOTE) * velocidadNormal * ny;</span>
+        }
+<span class="fc" id="L176">    }</span>
+
+    /**
+     * Hace rebotar el balón si toca a un jugador: si le cae en la cabeza sale hacia
+     * arriba, y si lo
+     * toca de lado sale hacia ese lado. No rebota en quien lanzó el tiro de poder
+     * que lleva.
+     *
+     * @param jugador el jugador contra el que puede chocar
+     */
+    public void chocarCon(Jugador jugador) {
+<span class="fc bfc" id="L187" title="All 4 branches covered.">        if (!toca(jugador) || poder.esDe(jugador)) {</span>
+<span class="fc" id="L188">            return;</span>
+        }
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (y &lt; jugador.getY()) {</span>
+<span class="fc" id="L191">            y = jugador.getY() - RADIO;</span>
+<span class="fc" id="L192">            vy = -Math.abs(vy) * REBOTE - EMPUJE_CABEZA;</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        } else if (x &lt; jugador.getX() + jugador.getAncho() / 2) {</span>
+<span class="fc" id="L194">            x = jugador.getX() - RADIO;</span>
+<span class="fc" id="L195">            vx = -Math.abs(vx) * REBOTE - EMPUJE_LATERAL;</span>
+        } else {
+<span class="fc" id="L197">            x = jugador.getX() + jugador.getAncho() + RADIO;</span>
+<span class="fc" id="L198">            vx = Math.abs(vx) * REBOTE + EMPUJE_LATERAL;</span>
+        }
+<span class="fc" id="L200">    }</span>
+
+    /**
+     * Dice si el balón está tocando el suelo.
+     *
+     * @param cancha la cancha donde se juega
+     * @return true si está en el suelo
+     */
+    public boolean estaEnElSuelo(Cancha cancha) {
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        return y + RADIO &gt;= cancha.getSuelo();</span>
+    }
+
+    /**
+     * Dónde está el centro del balón, de izquierda a derecha.
+     *
+     * @return la posición horizontal del centro
+     */
+    public double getX() {
+<span class="fc" id="L218">        return x;</span>
+    }
+
+    /**
+     * Dónde está el centro del balón, de arriba hacia abajo.
+     *
+     * @return la posición vertical del centro
+     */
+    public double getY() {
+<span class="fc" id="L227">        return y;</span>
+    }
+
+    /**
+     * Qué tan rápido va el balón hacia los lados.
+     *
+     * @return la velocidad horizontal; negativa si va hacia la izquierda
+     */
+    public double getVx() {
+<span class="fc" id="L236">        return vx;</span>
+    }
+
+    /**
+     * Qué tan rápido va el balón hacia arriba o abajo.
+     *
+     * @return la velocidad vertical; negativa si va subiendo
+     */
+    public double getVy() {
+<span class="fc" id="L245">        return vy;</span>
+    }
+
+    /**
+     * El radio del balón.
+     *
+     * @return el radio
+     */
+    public double getRadio() {
+<span class="fc" id="L254">        return RADIO;</span>
+    }
+
+    /**
+     * Cuánta velocidad conserva el balón cuando rebota.
+     *
+     * @return un número entre 0 y 1; 0.75 quiere decir que conserva el 75 %
+     */
+    public double getRebote() {
+<span class="nc" id="L263">        return REBOTE;</span>
+    }
+
+    /**
+     * Dice si el balón toca un rectángulo de la cancha.
+     *
+     * @param zonaX dónde empieza la zona, de izquierda a derecha
+     * @param zonaY dónde empieza la zona, de arriba hacia abajo
+     * @param ancho el ancho
+     * @param alto  el alto
+     * @return true si lo toca
+     */
+    public boolean tocaZona(double zonaX, double zonaY, double ancho, double alto) {
+<span class="pc bpc" id="L276" title="1 of 8 branches missed.">        return x + RADIO &gt; zonaX</span>
+                &amp;&amp; x - RADIO &lt; zonaX + ancho
+                &amp;&amp; y + RADIO &gt; zonaY
+                &amp;&amp; y - RADIO &lt; zonaY + alto;
+    }
+
+    /**
+     * Dice si el balón está tocando a un jugador.
+     *
+     * @param jugador el jugador
+     * @return true si lo toca
+     */
+    public boolean toca(Jugador jugador) {
+<span class="fc" id="L289">        return tocaZona(jugador.getX(), jugador.getY(), jugador.getAncho(), jugador.getAlto());</span>
+    }
+
+    private void aplicarFriccion(double segundos, Cancha cancha) {
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        Friccion friccion = estaEnElSuelo(cancha) ? cancha.getFriccionSuelo() : cancha.getFriccionAire();</span>
+<span class="fc" id="L294">        vx = friccion.frenar(vx, segundos);</span>
+<span class="fc" id="L295">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

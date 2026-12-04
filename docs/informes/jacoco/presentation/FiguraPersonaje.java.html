@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FiguraPersonaje.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">FiguraPersonaje.java</span></div><h1>FiguraPersonaje.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+
+/** Dibuja a un personaje como una cabeza grande con un guayo asomando por debajo. */
+public final class FiguraPersonaje {
+    private static final double ALTO_CABEZA = 1.0;
+    private static final double ALTO_GUAYO = 0.32;
+    private static final double AVANCE_PATADA = 0.5;
+
+    private FiguraPersonaje() { }
+
+    /**
+     * Dibuja al personaje parado sobre sus pies.
+     *
+     * @param g donde se dibuja
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @param centro el centro del personaje, de izquierda a derecha
+     * @param pies dónde quedan los pies, de arriba hacia abajo
+     * @param alto qué tan grande se dibuja
+     * @param mirandoDerecha true si mira hacia la derecha
+     * @param pateando true si está pateando, para levantar el guayo
+     */
+    public static void dibujar(Graphics2D g, String personaje, int centro, int pies, int alto,
+                               boolean mirandoDerecha, boolean pateando) {
+<span class="nc" id="L29">        Graphics2D g2 = (Graphics2D) g.create();</span>
+<span class="nc" id="L30">        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);</span>
+<span class="nc" id="L31">        int altoGuayo = (int) (alto * ALTO_GUAYO);</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        int sentido = mirandoDerecha ? 1 : -1;</span>
+<span class="nc" id="L33">        dibujarGuayo(g2, personaje, centro, pies, altoGuayo, sentido, pateando);</span>
+<span class="nc" id="L34">        dibujarCabeza(g2, personaje, centro, pies - altoGuayo / 3, (int) (alto * ALTO_CABEZA), sentido);</span>
+<span class="nc" id="L35">        g2.dispose();</span>
+<span class="nc" id="L36">    }</span>
+
+    /** La imagen mira a la derecha; con sentido -1 se dibuja en espejo para que mire a la izquierda. */
+    private static void dibujarCabeza(Graphics2D g2, String personaje, int centro, int abajo, int alto, int sentido) {
+<span class="nc" id="L40">        BufferedImage cabeza = Apariencia.cabeza(personaje);</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (cabeza == null) {</span>
+<span class="nc" id="L42">            return;</span>
+        }
+<span class="nc" id="L44">        int ancho = alto * cabeza.getWidth() / cabeza.getHeight();</span>
+<span class="nc" id="L45">        int izquierda = centro - sentido * ancho / 2;</span>
+<span class="nc" id="L46">        g2.drawImage(cabeza, izquierda, abajo - alto, sentido * ancho, alto, null);</span>
+<span class="nc" id="L47">    }</span>
+
+    /** El guayo va antes que la cabeza: la cabeza lo tapa por arriba y asoma la punta. */
+    private static void dibujarGuayo(Graphics2D g2, String personaje, int centro, int pies, int alto,
+                                     int sentido, boolean pateando) {
+<span class="nc" id="L52">        BufferedImage guayo = Apariencia.guayo(personaje);</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (guayo == null) {</span>
+<span class="nc" id="L54">            return;</span>
+        }
+<span class="nc" id="L56">        int ancho = alto * guayo.getWidth() / guayo.getHeight();</span>
+<span class="nc" id="L57">        Graphics2D pie = (Graphics2D) g2.create();</span>
+<span class="nc" id="L58">        pie.translate(centro - sentido * ancho / 5, pies);</span>
+<span class="nc" id="L59">        pie.scale(sentido, 1);</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (pateando) {</span>
+<span class="nc" id="L61">            pie.translate(ancho * AVANCE_PATADA, 0);</span>
+        }
+<span class="nc" id="L63">        pie.drawImage(guayo, new AffineTransform((double) ancho / guayo.getWidth(), 0, 0,</span>
+<span class="nc" id="L64">            (double) alto / guayo.getHeight(), 0, -alto), null);</span>
+<span class="nc" id="L65">        pie.dispose();</span>
+<span class="nc" id="L66">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

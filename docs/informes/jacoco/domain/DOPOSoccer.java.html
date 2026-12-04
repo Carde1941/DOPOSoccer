@@ -1,0 +1,735 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DOPOSoccer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">DOPOSoccer.java</span></div><h1>DOPOSoccer.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.File;
+
+import java.util.List;
+
+/**
+ * La puerta de entrada al juego. La pantalla solo habla con esta clase: le pide
+ * crear partidos, le
+ * pasa las teclas y le pregunta qué dibujar. A los jugadores se les nombra con
+ * IZQUIERDO y DERECHO.
+ */
+<span class="fc" id="L13">public class DOPOSoccer {</span>
+    /** El jugador que juega en la izquierda. */
+    public static final int IZQUIERDO = 0;
+    /** El jugador que juega en la derecha. */
+    public static final int DERECHO = 1;
+    /** Lo que devuelve getGanador cuando nadie ganó. */
+    public static final int EMPATE = -1;
+
+    private Partido partido;
+<span class="fc" id="L22">    private final Perfil[] perfiles = { new Perfil(), new Perfil() };</span>
+    private boolean puntosEntregados;
+
+    /**
+     * Los tipos de partido que se pueden jugar.
+     *
+     * @return la lista de nombres
+     */
+    public List&lt;String&gt; getTiposPartido() {
+<span class="fc" id="L31">        return Catalogo.getTiposPartido();</span>
+    }
+
+    /**
+     * Las cantidades que se pueden escoger para un tipo de partido.
+     *
+     * @param tipo el nombre del tipo de partido, por ejemplo &quot;Por tiempo&quot;
+     * @return la lista de minutos o de goles
+     * @throws DOPOSoccerException si el tipo no existe
+     */
+    public List&lt;Integer&gt; getCantidades(String tipo) throws DOPOSoccerException {
+<span class="fc" id="L42">        return Catalogo.getCantidades(tipo);</span>
+    }
+
+    /**
+     * El texto que se muestra para una cantidad.
+     *
+     * @param tipo     el nombre del tipo de partido, por ejemplo &quot;Por tiempo&quot;
+     * @param cantidad los minutos o los goles
+     * @return el texto, por ejemplo &quot;2 minutos&quot;
+     * @throws DOPOSoccerException si el tipo no existe
+     */
+    public String describirCantidad(String tipo, int cantidad) throws DOPOSoccerException {
+<span class="fc" id="L54">        return Catalogo.describirCantidad(tipo, cantidad);</span>
+    }
+
+    /**
+     * Arranca un partido nuevo. Cada jugador entra con las estadísticas que ha ido
+     * mejorando.
+     *
+     * @param tipo     el nombre del tipo de partido, por ejemplo &quot;Por tiempo&quot;
+     * @param cantidad los minutos o los goles
+     * @throws DOPOSoccerException si el tipo no existe o la cantidad no sirve
+     */
+    public void nuevoPartido(String tipo, int cantidad) throws DOPOSoccerException {
+<span class="fc" id="L66">        TipoPartido tipoPartido = Catalogo.crearTipoPartido(tipo, cantidad);</span>
+<span class="fc" id="L67">        partido = new Partido(new Jugador(perfiles[IZQUIERDO].getEstadisticas()),</span>
+<span class="fc" id="L68">                new Jugador(perfiles[DERECHO].getEstadisticas()), tipoPartido);</span>
+<span class="fc" id="L69">        puntosEntregados = false;</span>
+<span class="fc" id="L70">    }</span>
+
+    /**
+     * Avanza el partido. Si con eso termina, les entrega los puntos a los
+     * jugadores.
+     *
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     */
+    public void actualizar(double segundos) {
+<span class="fc" id="L79">        partido.actualizar(segundos);</span>
+<span class="fc" id="L80">        entregarPuntos();</span>
+<span class="fc" id="L81">    }</span>
+
+    /** Pausa el partido. */
+    public void pausar() {
+<span class="fc" id="L85">        partido.pausar();</span>
+<span class="fc" id="L86">    }</span>
+
+    /** Sigue el partido después de una pausa. */
+    public void reanudar() {
+<span class="fc" id="L90">        partido.reanudar();</span>
+<span class="fc" id="L91">    }</span>
+
+    /** Termina el partido antes de tiempo y entrega los puntos. */
+    public void terminar() {
+<span class="fc" id="L95">        partido.terminar();</span>
+<span class="fc" id="L96">        entregarPuntos();</span>
+<span class="fc" id="L97">    }</span>
+
+    /**
+     * Dice si el partido está en pausa.
+     *
+     * @return true si está pausado
+     */
+    public boolean estaPausado() {
+<span class="fc" id="L105">        return partido.estaPausado();</span>
+    }
+
+    /**
+     * Dice si el partido ya terminó.
+     *
+     * @return true si terminó
+     */
+    public boolean haTerminado() {
+<span class="fc" id="L114">        return partido.haTerminado();</span>
+    }
+
+    /**
+     * El jugador empieza a caminar hacia la izquierda.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+    public void moverIzquierda(int jugador) {
+<span class="fc" id="L123">        jugador(jugador).moverIzquierda();</span>
+<span class="fc" id="L124">    }</span>
+
+    /**
+     * El jugador empieza a caminar hacia la derecha.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+    public void moverDerecha(int jugador) {
+<span class="fc" id="L132">        jugador(jugador).moverDerecha();</span>
+<span class="fc" id="L133">    }</span>
+
+    /**
+     * El jugador deja de caminar.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+    public void detenerse(int jugador) {
+<span class="fc" id="L141">        jugador(jugador).detenerse();</span>
+<span class="fc" id="L142">    }</span>
+
+    /**
+     * El jugador salta, si está en el suelo.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+    public void saltar(int jugador) {
+<span class="fc" id="L150">        jugador(jugador).saltar();</span>
+<span class="fc" id="L151">    }</span>
+
+    /**
+     * El jugador patea.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+    public void patear(int jugador) {
+<span class="fc" id="L159">        jugador(jugador).patear();</span>
+<span class="fc" id="L160">    }</span>
+
+    /**
+     * El jugador activa su poder, si tiene la barra llena.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+    public void activarPoder(int jugador) {
+<span class="nc" id="L168">        jugador(jugador).activarPoder();</span>
+<span class="nc" id="L169">    }</span>
+
+    /**
+     * Los personajes que se pueden escoger.
+     *
+     * @return la lista de nombres
+     */
+    public List&lt;String&gt; getPersonajes() {
+<span class="fc" id="L177">        return Catalogo.getPersonajes();</span>
+    }
+
+    /**
+     * Le pone un personaje al jugador.
+     *
+     * @param jugador   el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @throws DOPOSoccerException si el personaje no existe
+     */
+    public void elegirPersonaje(int jugador, String personaje) throws DOPOSoccerException {
+<span class="fc" id="L188">        jugador(jugador).setPersonaje(Catalogo.crearPersonaje(personaje));</span>
+<span class="fc" id="L189">    }</span>
+
+    /**
+     * El nombre del poder de un personaje. No hace falta que haya un partido.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return el nombre del poder, por ejemplo &quot;Rayo&quot;
+     * @throws DOPOSoccerException si el personaje no existe
+     */
+    public String getNombrePoder(String personaje) throws DOPOSoccerException {
+<span class="fc" id="L199">        return Catalogo.crearPersonaje(personaje).getNombrePoder();</span>
+    }
+
+    /**
+     * Cómo sale el tiro de poder de un personaje.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return la descripción del tiro
+     * @throws DOPOSoccerException si el personaje no existe
+     */
+    public String getDescripcionTiro(String personaje) throws DOPOSoccerException {
+<span class="fc" id="L210">        return Catalogo.crearPersonaje(personaje).crearTiroPoder().getDescripcion();</span>
+    }
+
+    /**
+     * Qué le pasa al rival cuando lo golpea el poder de un personaje.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return la descripción del efecto
+     * @throws DOPOSoccerException si el personaje no existe
+     */
+    public String getDescripcionEfecto(String personaje) throws DOPOSoccerException {
+<span class="fc" id="L221">        return Catalogo.crearPersonaje(personaje).crearEfecto().getDescripcion();</span>
+    }
+
+    /**
+     * Cuánta vida quita el poder de un personaje, antes de sumarle la mejora de
+     * Kick.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return el daño base
+     * @throws DOPOSoccerException si el personaje no existe
+     */
+    public double getDanoPoder(String personaje) throws DOPOSoccerException {
+<span class="fc" id="L233">        return Catalogo.crearPersonaje(personaje).getDanoTiro();</span>
+    }
+
+    /**
+     * Cuánto dura el efecto del poder de un personaje.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return la duración en segundos
+     * @throws DOPOSoccerException si el personaje no existe
+     */
+    public double getDuracionEfecto(String personaje) throws DOPOSoccerException {
+<span class="fc" id="L244">        return Catalogo.crearPersonaje(personaje).crearEfecto().getDuracion();</span>
+    }
+
+    /**
+     * El personaje que está usando el jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return el nombre del personaje
+     */
+    public String getPersonaje(int jugador) {
+<span class="fc" id="L254">        return jugador(jugador).getPersonaje().getNombre();</span>
+    }
+
+    /**
+     * Dice si el jugador activó el poder y todavía no lo ha lanzado.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return true si tiene el aura
+     */
+    public boolean tieneAura(int jugador) {
+<span class="nc" id="L264">        return jugador(jugador).tieneAura();</span>
+    }
+
+    /**
+     * El efecto que está sufriendo el jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return el nombre del efecto, o &quot;Ninguno&quot;
+     */
+    public String getEfecto(int jugador) {
+<span class="nc" id="L274">        return jugador(jugador).getEfecto().getNombre();</span>
+    }
+
+    /**
+     * Dice si el jugador tiene encima el efecto de un poder.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return true si tiene uno
+     */
+    public boolean tieneEfecto(int jugador) {
+<span class="nc" id="L284">        return jugador(jugador).getEfecto().estaActivo();</span>
+    }
+
+    /**
+     * Dice si el balón lleva un tiro de poder.
+     *
+     * @return true si lleva uno
+     */
+    public boolean balonTienePoder() {
+<span class="nc" id="L293">        return partido.getBalon().tienePoder();</span>
+    }
+
+    /**
+     * El personaje que lanzó el tiro de poder que lleva el balón.
+     *
+     * @return el nombre del personaje, o null si el balón no lleva poder
+     */
+    public String getPersonajeDelPoder() {
+<span class="nc bnc" id="L302" title="All 2 branches missed.">        if (!balonTienePoder()) {</span>
+<span class="nc" id="L303">            return null;</span>
+        }
+<span class="nc" id="L305">        return partido.getBalon().getPoder().getNombreLanzador();</span>
+    }
+
+    /**
+     * Cuántos balones falsos hay en la cancha.
+     *
+     * @return la cantidad; 0 si no hay
+     */
+    public int getCantidadBalonesFalsos() {
+<span class="nc" id="L314">        return partido.getBalonesFalsos().size();</span>
+    }
+
+    /**
+     * Dónde está un balón falso, de izquierda a derecha.
+     *
+     * @param indice cuál de los balones falsos, contando desde 0
+     * @return la posición horizontal
+     */
+    public double getXBalonFalso(int indice) {
+<span class="nc" id="L324">        return partido.getBalonesFalsos().get(indice).getX();</span>
+    }
+
+    /**
+     * Dónde está un balón falso, de arriba hacia abajo.
+     *
+     * @param indice cuál de los balones falsos, contando desde 0
+     * @return la posición vertical
+     */
+    public double getYBalonFalso(int indice) {
+<span class="nc" id="L334">        return partido.getBalonesFalsos().get(indice).getY();</span>
+    }
+
+    /**
+     * El ancho de la cancha.
+     *
+     * @return el ancho
+     */
+    public double getAnchoCancha() {
+<span class="fc" id="L343">        return partido.getCancha().getAncho();</span>
+    }
+
+    /**
+     * El alto de la cancha.
+     *
+     * @return el alto
+     */
+    public double getAltoCancha() {
+<span class="fc" id="L352">        return partido.getCancha().getAlto();</span>
+    }
+
+    /**
+     * A qué altura está el suelo.
+     *
+     * @return la posición del suelo
+     */
+    public double getSuelo() {
+<span class="fc" id="L361">        return partido.getCancha().getSuelo();</span>
+    }
+
+    /**
+     * El ancho de los arcos.
+     *
+     * @return el ancho
+     */
+    public double getAnchoArco() {
+<span class="fc" id="L370">        return partido.getCancha().getArcoAncho();</span>
+    }
+
+    /**
+     * El alto de los arcos.
+     *
+     * @return el alto
+     */
+    public double getAltoArco() {
+<span class="fc" id="L379">        return partido.getCancha().getArcoAlto();</span>
+    }
+
+    /**
+     * Dónde está el balón, de izquierda a derecha.
+     *
+     * @return la posición horizontal del centro
+     */
+    public double getXBalon() {
+<span class="fc" id="L388">        return partido.getBalon().getX();</span>
+    }
+
+    /**
+     * Dónde está el balón, de arriba hacia abajo.
+     *
+     * @return la posición vertical del centro
+     */
+    public double getYBalon() {
+<span class="fc" id="L397">        return partido.getBalon().getY();</span>
+    }
+
+    /**
+     * Qué tan rápido va el balón hacia los lados.
+     *
+     * @return la velocidad horizontal
+     */
+    public double getVxBalon() {
+<span class="nc" id="L406">        return partido.getBalon().getVx();</span>
+    }
+
+    /**
+     * Qué tan rápido va el balón hacia arriba o abajo.
+     *
+     * @return la velocidad vertical
+     */
+    public double getVyBalon() {
+<span class="nc" id="L415">        return partido.getBalon().getVy();</span>
+    }
+
+    /**
+     * El radio del balón.
+     *
+     * @return el radio
+     */
+    public double getRadioBalon() {
+<span class="fc" id="L424">        return partido.getBalon().getRadio();</span>
+    }
+
+    /**
+     * Dónde está el jugador, de izquierda a derecha.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return la posición de su borde izquierdo
+     */
+    public double getXJugador(int jugador) {
+<span class="fc" id="L434">        return jugador(jugador).getX();</span>
+    }
+
+    /**
+     * Dónde está el jugador, de arriba hacia abajo.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return la posición de su borde de arriba
+     */
+    public double getYJugador(int jugador) {
+<span class="fc" id="L444">        return jugador(jugador).getY();</span>
+    }
+
+    /**
+     * El ancho del jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return el ancho
+     */
+    public double getAnchoJugador(int jugador) {
+<span class="fc" id="L454">        return jugador(jugador).getAncho();</span>
+    }
+
+    /**
+     * El alto del jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return el alto
+     */
+    public double getAltoJugador(int jugador) {
+<span class="fc" id="L464">        return jugador(jugador).getAlto();</span>
+    }
+
+    /**
+     * La vida que le queda al jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return la vida actual
+     */
+    public double getVida(int jugador) {
+<span class="fc" id="L474">        return jugador(jugador).getVida();</span>
+    }
+
+    /**
+     * La vida con la que arranca el jugador, según su nivel de Survival.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return la vida máxima
+     */
+    public double getVidaMaxima(int jugador) {
+<span class="fc" id="L484">        return jugador(jugador).getEstadisticas().vidaMaxima();</span>
+    }
+
+    /**
+     * Qué tan llena está la barra de poder del jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return un número de 0 a 1
+     */
+    public double getProgresoPoder(int jugador) {
+<span class="fc" id="L494">        return jugador(jugador).getBarra().getProgreso();</span>
+    }
+
+    /**
+     * Dice si el jugador está aturdido porque se quedó sin vida.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return true si está aturdido
+     */
+    public boolean estaAturdido(int jugador) {
+<span class="fc" id="L504">        return jugador(jugador).estaAturdido();</span>
+    }
+
+    /**
+     * Dice si el jugador está en medio de una patada.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return true si está pateando
+     */
+    public boolean estaPateando(int jugador) {
+<span class="fc" id="L514">        return jugador(jugador).estaPateando();</span>
+    }
+
+    /**
+     * Los goles del jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return los goles
+     */
+    public int getGoles(int jugador) {
+<span class="fc" id="L524">        return jugador(jugador).getGoles();</span>
+    }
+
+    /**
+     * Los puntos que ganó el jugador en este partido.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return los puntos
+     */
+    public int getPuntos(int jugador) {
+<span class="fc" id="L534">        return jugador(jugador).getPuntos();</span>
+    }
+
+    /**
+     * El texto que va debajo del marcador: el tiempo que queda, la meta de goles o
+     * &quot;Muerte súbita&quot;.
+     *
+     * @return el texto
+     */
+    public String getInformacion() {
+<span class="fc" id="L544">        return partido.getTipoPartido().getInformacion(getGoles(IZQUIERDO), getGoles(DERECHO));</span>
+    }
+
+    /**
+     * Quién va ganando, o quién ganó si ya terminó.
+     *
+     * @return IZQUIERDO, DERECHO o EMPATE
+     */
+    public int getGanador() {
+<span class="fc" id="L553">        Resultado resultado = partido.getResultado();</span>
+<span class="pc bpc" id="L554" title="1 of 2 branches missed.">        if (resultado.gano(partido.getJugadorIzquierdo())) {</span>
+<span class="nc" id="L555">            return IZQUIERDO;</span>
+        }
+<span class="pc bpc" id="L557" title="1 of 2 branches missed.">        if (resultado.gano(partido.getJugadorDerecho())) {</span>
+<span class="nc" id="L558">            return DERECHO;</span>
+        }
+<span class="fc" id="L560">        return EMPATE;</span>
+    }
+
+    private Jugador jugador(int jugador) {
+<span class="fc bfc" id="L564" title="All 2 branches covered.">        if (jugador == IZQUIERDO) {</span>
+<span class="fc" id="L565">            return partido.getJugadorIzquierdo();</span>
+        }
+<span class="fc" id="L567">        return partido.getJugadorDerecho();</span>
+    }
+
+    /**
+     * Guarda la partida en un archivo para seguirla después.
+     *
+     * @param archivo dónde se guarda
+     * @throws DOPOSoccerException si no hay partido o no se pudo escribir el
+     *                             archivo
+     */
+    public void guardar(File archivo) throws DOPOSoccerException {
+<span class="fc bfc" id="L578" title="All 2 branches covered.">        if (partido == null) {</span>
+<span class="fc" id="L579">            throw new DOPOSoccerException(DOPOSoccerException.NO_HAY_PARTIDO);</span>
+        }
+<span class="fc" id="L581">        Archivo.escribir(partido, archivo, DOPOSoccerException.ERROR_AL_GUARDAR);</span>
+<span class="fc" id="L582">    }</span>
+
+    /**
+     * Abre una partida guardada. Si algo falla, el partido que se estaba jugando no
+     * se pierde.
+     *
+     * @param archivo el archivo que se va a abrir
+     * @throws DOPOSoccerException si no se pudo leer el archivo o no es una partida
+     */
+    public void abrir(File archivo) throws DOPOSoccerException {
+<span class="fc" id="L592">        Object leido = Archivo.leer(archivo, DOPOSoccerException.ERROR_AL_ABRIR);</span>
+<span class="fc bfc" id="L593" title="All 2 branches covered.">        if (!(leido instanceof Partido)) {</span>
+<span class="fc" id="L594">            throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PARTIDA);</span>
+        }
+<span class="fc" id="L596">        partido = (Partido) leido;</span>
+<span class="fc" id="L597">        puntosEntregados = partido.haTerminado();</span>
+<span class="fc" id="L598">    }</span>
+
+    /**
+     * Las máquinas contra las que se puede jugar.
+     *
+     * @return la lista de nombres
+     */
+    public List&lt;String&gt; getMaquinas() {
+<span class="fc" id="L606">        return Catalogo.getMaquinas();</span>
+    }
+
+    /**
+     * Hace que una máquina maneje al jugador.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param perfil  el nombre de la máquina, por ejemplo &quot;Defensiva&quot;
+     * @throws DOPOSoccerException si la máquina no existe
+     */
+    public void ponerMaquina(int jugador, String perfil) throws DOPOSoccerException {
+<span class="fc" id="L617">        Controlador maquina = Catalogo.crearMaquina(perfil);</span>
+<span class="fc" id="L618">        Jugador elegido = jugador(jugador);</span>
+<span class="fc" id="L619">        elegido.setControlador(maquina);</span>
+<span class="fc" id="L620">    }</span>
+
+    /**
+     * Dice si el jugador se maneja con el teclado o lo maneja una máquina.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return true si lo maneja una persona
+     */
+    public boolean usaTeclado(int jugador) {
+<span class="fc" id="L629">        return jugador(jugador).usaTeclado();</span>
+    }
+
+    /**
+     * Los nombres de las estadísticas que se pueden mejorar.
+     *
+     * @return la lista de nombres
+     */
+    public List&lt;String&gt; getEstadisticas() {
+<span class="nc" id="L638">        return perfiles[IZQUIERDO].getEstadisticas().getNombres();</span>
+    }
+
+    /**
+     * El nivel que tiene el jugador en una estadística.
+     *
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
+     * @return el nivel, de 1 a 10
+     * @throws DOPOSoccerException si la estadística no existe
+     */
+    public int getNivel(int jugador, String estadistica) throws DOPOSoccerException {
+<span class="nc" id="L650">        return perfiles[jugador].getEstadisticas().getNivel(estadistica);</span>
+    }
+
+    /**
+     * Dice si una estadística ya está en el nivel máximo.
+     *
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
+     * @return true si ya no se puede subir más
+     * @throws DOPOSoccerException si la estadística no existe
+     */
+    public boolean estaAlMaximo(int jugador, String estadistica) throws DOPOSoccerException {
+<span class="nc" id="L662">        return perfiles[jugador].getEstadisticas().estaAlMaximo(estadistica);</span>
+    }
+
+    /**
+     * Cuántos puntos cuesta subir una estadística un nivel.
+     *
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
+     * @return el precio en puntos
+     * @throws DOPOSoccerException si la estadística no existe
+     */
+    public int getPrecioMejora(int jugador, String estadistica) throws DOPOSoccerException {
+<span class="nc" id="L674">        return perfiles[jugador].precioMejora(estadistica);</span>
+    }
+
+    /**
+     * Sube un nivel una estadística del jugador y le cobra los puntos.
+     *
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
+     * @throws DOPOSoccerException si la estadística no existe, ya está al máximo o
+     *                             no alcanzan los
+     *                             puntos
+     */
+    public void mejorar(int jugador, String estadistica) throws DOPOSoccerException {
+<span class="fc" id="L687">        perfiles[jugador].mejorar(estadistica);</span>
+<span class="fc" id="L688">    }</span>
+
+    /**
+     * Los puntos que el jugador ha juntado entre todos los partidos y todavía no ha
+     * gastado.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return los puntos disponibles
+     */
+    public int getPuntosAcumulados(int jugador) {
+<span class="fc" id="L698">        return perfiles[jugador].getPuntos();</span>
+    }
+
+    /**
+     * Guarda en un archivo los puntos y las mejoras de los dos jugadores.
+     *
+     * @param archivo dónde se guarda
+     * @throws DOPOSoccerException si no se pudo escribir el archivo
+     */
+    public void guardarProgreso(File archivo) throws DOPOSoccerException {
+<span class="fc" id="L708">        Archivo.escribir(perfiles, archivo, DOPOSoccerException.ERROR_AL_GUARDAR_PROGRESO);</span>
+<span class="fc" id="L709">    }</span>
+
+    /**
+     * Carga los puntos y las mejoras guardados.
+     *
+     * @param archivo el archivo con el progreso
+     * @throws DOPOSoccerException si no se pudo leer el archivo o no es un progreso
+     */
+    public void abrirProgreso(File archivo) throws DOPOSoccerException {
+<span class="fc" id="L718">        Object leido = Archivo.leer(archivo, DOPOSoccerException.ERROR_AL_ABRIR_PROGRESO);</span>
+<span class="pc bpc" id="L719" title="1 of 4 branches missed.">        if (!(leido instanceof Perfil[]) || ((Perfil[]) leido).length != perfiles.length) {</span>
+<span class="fc" id="L720">            throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PROGRESO);</span>
+        }
+<span class="fc" id="L722">        Perfil[] leidos = (Perfil[]) leido;</span>
+<span class="fc" id="L723">        perfiles[IZQUIERDO] = leidos[IZQUIERDO];</span>
+<span class="fc" id="L724">        perfiles[DERECHO] = leidos[DERECHO];</span>
+<span class="fc" id="L725">    }</span>
+
+    private void entregarPuntos() {
+<span class="fc bfc" id="L728" title="All 4 branches covered.">        if (partido.haTerminado() &amp;&amp; !puntosEntregados) {</span>
+<span class="fc" id="L729">            perfiles[IZQUIERDO].sumarPuntos(getPuntos(IZQUIERDO));</span>
+<span class="fc" id="L730">            perfiles[DERECHO].sumarPuntos(getPuntos(DERECHO));</span>
+<span class="fc" id="L731">            puntosEntregados = true;</span>
+        }
+<span class="fc" id="L733">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

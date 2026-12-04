@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Catalogo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Catalogo.java</span></div><h1>Catalogo.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/**
+ * La lista de todo lo que se puede escoger en el juego: personajes, máquinas y
+ * tipos de partido. Cada
+ * nombre tiene guardada la forma de crear su objeto. Para agregar uno nuevo
+ * basta con registrarlo
+ * aquí.
+ */
+public final class Catalogo {
+
+<span class="fc" id="L18">    private static final Map&lt;String, Supplier&lt;Controlador&gt;&gt; MAQUINAS = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L19">    private static final Map&lt;String, CreadorTipoPartido&gt; TIPOS = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L20">    private static final Map&lt;String, Supplier&lt;Personaje&gt;&gt; PERSONAJES = new LinkedHashMap&lt;&gt;();</span>
+
+    static {
+<span class="fc" id="L23">        registrarPersonaje(Corea::new);</span>
+<span class="fc" id="L24">        registrarPersonaje(Camerun::new);</span>
+<span class="fc" id="L25">        registrarPersonaje(Nigeria::new);</span>
+<span class="fc" id="L26">        registrarPersonaje(EstadosUnidos::new);</span>
+<span class="fc" id="L27">        MAQUINAS.put(&quot;Torpe&quot;, Torpe::new);</span>
+<span class="fc" id="L28">        MAQUINAS.put(&quot;Ofensiva&quot;, Ofensiva::new);</span>
+<span class="fc" id="L29">        MAQUINAS.put(&quot;Defensiva&quot;, Defensiva::new);</span>
+<span class="fc" id="L30">        MAQUINAS.put(&quot;Experta&quot;, Experta::new);</span>
+<span class="fc" id="L31">        TIPOS.put(&quot;Por tiempo&quot;, new CreadorPorTiempo());</span>
+<span class="fc" id="L32">        TIPOS.put(&quot;Por goles&quot;, new CreadorPorGoles());</span>
+<span class="fc" id="L33">    }</span>
+
+    private Catalogo() {
+    }
+
+    private static void registrarPersonaje(Supplier&lt;Personaje&gt; creador) {
+<span class="fc" id="L39">        String nombre = creador.get().getNombre();</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (PERSONAJES.containsKey(nombre)) {</span>
+<span class="nc" id="L41">            throw new IllegalStateException(&quot;Hay dos personajes llamados &quot; + nombre);</span>
+        }
+<span class="fc" id="L43">        PERSONAJES.put(nombre, creador);</span>
+<span class="fc" id="L44">    }</span>
+
+    /**
+     * Los nombres de los personajes, en el orden en que se registraron.
+     *
+     * @return la lista de nombres
+     */
+    public static List&lt;String&gt; getPersonajes() {
+<span class="fc" id="L52">        return new ArrayList&lt;&gt;(PERSONAJES.keySet());</span>
+    }
+
+    /**
+     * Crea un personaje nuevo a partir de su nombre.
+     *
+     * @param nombre el nombre del personaje
+     * @return el personaje
+     * @throws DOPOSoccerException si no hay ningún personaje con ese nombre
+     */
+    public static Personaje crearPersonaje(String nombre) throws DOPOSoccerException {
+<span class="fc" id="L63">        Supplier&lt;Personaje&gt; creador = PERSONAJES.get(nombre);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (creador == null) {</span>
+<span class="fc" id="L65">            throw new DOPOSoccerException(DOPOSoccerException.PERSONAJE_DESCONOCIDO);</span>
+        }
+<span class="fc" id="L67">        return creador.get();</span>
+    }
+
+    /**
+     * Los nombres de las máquinas que existen.
+     *
+     * @return la lista de nombres
+     */
+    public static List&lt;String&gt; getMaquinas() {
+<span class="fc" id="L76">        return new ArrayList&lt;&gt;(MAQUINAS.keySet());</span>
+    }
+
+    /**
+     * Crea una máquina nueva a partir de su nombre. Cada partido recibe la suya.
+     *
+     * @param nombre el nombre de la máquina, por ejemplo &quot;Experta&quot;
+     * @return la máquina
+     * @throws DOPOSoccerException si no hay ninguna máquina con ese nombre
+     */
+    public static Controlador crearMaquina(String nombre) throws DOPOSoccerException {
+<span class="fc" id="L87">        Supplier&lt;Controlador&gt; creador = MAQUINAS.get(nombre);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (creador == null) {</span>
+<span class="fc" id="L89">            throw new DOPOSoccerException(DOPOSoccerException.MAQUINA_DESCONOCIDA);</span>
+        }
+<span class="fc" id="L91">        return creador.get();</span>
+    }
+
+    /**
+     * Los nombres de los tipos de partido que existen.
+     *
+     * @return la lista de nombres
+     */
+    public static List&lt;String&gt; getTiposPartido() {
+<span class="fc" id="L100">        return new ArrayList&lt;&gt;(TIPOS.keySet());</span>
+    }
+
+    /**
+     * Crea un tipo de partido a partir de su nombre y su cantidad.
+     *
+     * @param nombre   el nombre del tipo de partido
+     * @param cantidad los minutos o los goles, según el tipo
+     * @return el tipo de partido
+     * @throws DOPOSoccerException si el tipo no existe o la cantidad no sirve
+     */
+    public static TipoPartido crearTipoPartido(String nombre, int cantidad) throws DOPOSoccerException {
+<span class="fc" id="L112">        return creadorDe(nombre).crear(cantidad);</span>
+    }
+
+    /**
+     * Las cantidades que se pueden escoger para un tipo de partido.
+     *
+     * @param tipo el nombre del tipo de partido, por ejemplo &quot;Por tiempo&quot;
+     * @return la lista de cantidades
+     * @throws DOPOSoccerException si el tipo no existe
+     */
+    public static List&lt;Integer&gt; getCantidades(String tipo) throws DOPOSoccerException {
+<span class="fc" id="L123">        return creadorDe(tipo).getCantidades();</span>
+    }
+
+    /**
+     * El texto que se muestra para una cantidad, por ejemplo &quot;2 minutos&quot;.
+     *
+     * @param tipo     el nombre del tipo de partido, por ejemplo &quot;Por tiempo&quot;
+     * @param cantidad los minutos o los goles
+     * @return el texto
+     * @throws DOPOSoccerException si el tipo no existe
+     */
+    public static String describirCantidad(String tipo, int cantidad) throws DOPOSoccerException {
+<span class="fc" id="L135">        return creadorDe(tipo).describir(cantidad);</span>
+    }
+
+    private static CreadorTipoPartido creadorDe(String nombre) throws DOPOSoccerException {
+<span class="fc" id="L139">        CreadorTipoPartido creador = TIPOS.get(nombre);</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (creador == null) {</span>
+<span class="fc" id="L141">            throw new DOPOSoccerException(DOPOSoccerException.TIPO_DESCONOCIDO);</span>
+        }
+<span class="fc" id="L143">        return creador;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

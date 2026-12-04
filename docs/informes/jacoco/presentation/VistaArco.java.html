@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VistaArco.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">VistaArco.java</span></div><h1>VistaArco.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+
+import domain.DOPOSoccer;
+
+/** Dibuja un arco con su malla y sus postes. */
+public class VistaArco implements Vista {
+<span class="nc" id="L11">    private static final Color MALLA = new Color(230, 230, 240, 150);</span>
+<span class="nc" id="L12">    private static final Color ROJO = new Color(225, 40, 50);</span>
+    private static final int GROSOR = 12;
+    private static final int RAYA = 22;
+    private int lado;
+
+    /**
+     * Crea el dibujo del arco.
+     *
+     * @param lado el arco: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+<span class="nc" id="L22">    public VistaArco(int lado) {</span>
+<span class="nc" id="L23">        this.lado = lado;</span>
+<span class="nc" id="L24">    }</span>
+
+    @Override
+    public void dibujar(Graphics2D g2, DOPOSoccer juego) {
+<span class="nc" id="L28">        int ancho = (int) juego.getAnchoArco();</span>
+<span class="nc" id="L29">        int alto = (int) juego.getAltoArco();</span>
+<span class="nc" id="L30">        int suelo = (int) juego.getSuelo();</span>
+<span class="nc bnc" id="L31" title="All 2 branches missed.">        int x = lado == DOPOSoccer.IZQUIERDO ? 0 : (int) juego.getAnchoCancha() - ancho;</span>
+<span class="nc" id="L32">        int arriba = suelo - alto;</span>
+
+<span class="nc" id="L34">        g2.setColor(MALLA);</span>
+<span class="nc" id="L35">        g2.setStroke(new BasicStroke(1));</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        for (int i = x; i &lt;= x + ancho; i += 12) {</span>
+<span class="nc" id="L37">            g2.drawLine(i, arriba, i, suelo);</span>
+        }
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        for (int j = arriba; j &lt;= suelo; j += 12) {</span>
+<span class="nc" id="L40">            g2.drawLine(x, j, x + ancho, j);</span>
+        }
+
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        int poste = lado == DOPOSoccer.IZQUIERDO ? x + ancho - GROSOR : x;</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        for (int j = arriba; j &lt; suelo; j += RAYA) {</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            g2.setColor((j - arriba) / RAYA % 2 == 0 ? ROJO : Color.WHITE);</span>
+<span class="nc" id="L46">            g2.fillRect(poste, j, GROSOR, Math.min(RAYA, suelo - j));</span>
+        }
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        for (int i = x; i &lt; x + ancho; i += RAYA) {</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">            g2.setColor((i - x) / RAYA % 2 == 0 ? Color.WHITE : ROJO);</span>
+<span class="nc" id="L50">            g2.fillRect(i, arriba - GROSOR / 2, Math.min(RAYA, x + ancho - i), GROSOR);</span>
+        }
+<span class="nc" id="L52">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

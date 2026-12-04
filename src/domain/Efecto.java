@@ -53,6 +53,7 @@ public abstract class Efecto implements Serializable {
      * @param partido  el partido que se está jugando
      */
     public void alEmpezar(Jugador afectado, Partido partido) {
+        // gancho: por defecto el efecto no hace nada al caer.
     }
 
     /**

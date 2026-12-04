@@ -15,6 +15,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -89,7 +90,7 @@ public class DialogoControles extends JDialog {
         c.gridy = 0;
         c.gridwidth = 2;
         c.insets = new Insets(2, 6, 2, 6);
-        columna.add(texto(titulo.toUpperCase(), Estilo.BOTON, color), c);
+        columna.add(texto(titulo.toUpperCase(Locale.ROOT), Estilo.BOTON, color), c);
         c.gridy++;
         columna.add(new Figura(personaje, mirandoDerecha), c);
         c.gridwidth = 1;
@@ -100,7 +101,7 @@ public class DialogoControles extends JDialog {
             columna.add(texto(tecla.getKey(), Estilo.NORMAL.deriveFont(13f), Estilo.TEXTO), c);
             c.gridx = 1;
             c.anchor = GridBagConstraints.WEST;
-            columna.add(texto(tecla.getValue().toUpperCase(), Estilo.NORMAL, color), c);
+            columna.add(texto(tecla.getValue().toUpperCase(Locale.ROOT), Estilo.NORMAL, color), c);
         }
         return columna;
     }

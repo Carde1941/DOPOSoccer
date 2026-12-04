@@ -11,6 +11,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Locale;
 
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -53,7 +54,7 @@ public class DialogoMejoras extends JDialog {
         c.gridx = 0;
         c.gridy = 0;
         c.gridwidth = 3;
-        panel.add(texto("MEJORAS · " + titulo.toUpperCase(), Estilo.BOTON.deriveFont(22f), Estilo.AMARILLO), c);
+        panel.add(texto("MEJORAS · " + titulo.toUpperCase(Locale.ROOT), Estilo.BOTON.deriveFont(22f), Estilo.AMARILLO), c);
         c.gridy++;
         puntos = texto("", Estilo.NORMAL, Estilo.TEXTO);
         panel.add(puntos, c);
@@ -62,7 +63,7 @@ public class DialogoMejoras extends JDialog {
         for (String estadistica : ventana.getJuego().getEstadisticas()) {
             c.gridy++;
             c.gridx = 0;
-            panel.add(texto(estadistica.toUpperCase(), Estilo.NORMAL, Estilo.CIAN), c);
+            panel.add(texto(estadistica.toUpperCase(Locale.ROOT), Estilo.NORMAL, Estilo.CIAN), c);
             c.gridx = 1;
             JLabel nivel = texto("", Estilo.NORMAL, Estilo.TEXTO);
             niveles.put(estadistica, nivel);

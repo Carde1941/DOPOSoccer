@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Log.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">Log.java</span></div><h1>Log.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.io.IOException;
+import java.util.logging.FileHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
+
+/**
+ * Anota los errores en el archivo DOPOSoccer.log, con todo el detalle, para
+ * poder revisarlos después.
+ */
+public final class Log {
+    private static final String ARCHIVO = &quot;DOPOSoccer.log&quot;;
+<span class="nc" id="L15">    private static final Logger REGISTRO = Logger.getLogger(&quot;DOPOSoccer&quot;);</span>
+
+    private Log() {
+    }
+
+    /**
+     * Anota un error en el archivo.
+     *
+     * @param e el error
+     */
+    public static void record(Exception e) {
+        try {
+<span class="nc" id="L27">            FileHandler archivo = new FileHandler(ARCHIVO, true);</span>
+<span class="nc" id="L28">            archivo.setFormatter(new SimpleFormatter());</span>
+<span class="nc" id="L29">            REGISTRO.setUseParentHandlers(false);</span>
+<span class="nc" id="L30">            REGISTRO.addHandler(archivo);</span>
+<span class="nc" id="L31">            REGISTRO.log(Level.SEVERE, e.getMessage(), e);</span>
+<span class="nc" id="L32">            REGISTRO.removeHandler(archivo);</span>
+<span class="nc" id="L33">            archivo.close();</span>
+<span class="nc" id="L34">        } catch (IOException ex) {</span>
+<span class="nc" id="L35">            ex.printStackTrace();</span>
+<span class="nc" id="L36">        }</span>
+<span class="nc" id="L37">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

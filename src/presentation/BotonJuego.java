@@ -9,6 +9,7 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.Locale;
 
 import javax.swing.JButton;
 
@@ -26,7 +27,7 @@ public class BotonJuego extends JButton {
      * @param color el color del botón
      */
     public BotonJuego(String texto, Color color) {
-        super(texto.toUpperCase());
+        super(texto.toUpperCase(Locale.ROOT));
         this.color = color;
         setFont(Estilo.BOTON);
         setForeground(Estilo.TEXTO);

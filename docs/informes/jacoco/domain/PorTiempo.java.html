@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PorTiempo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">PorTiempo.java</span></div><h1>PorTiempo.java</h1><pre class="source lang-java linenums">package domain;
+
+/**
+ * Partido que dura unos minutos. Si se acaba el tiempo y van empatados, sigue
+ * en muerte súbita: gana
+ * el siguiente gol.
+ */
+public class PorTiempo extends TipoPartido {
+    private static final long serialVersionUID = 1L;
+    private static final int SEGUNDOS_POR_MINUTO = 60;
+
+    private double segundosRestantes;
+
+    /**
+     * Crea el partido.
+     *
+     * @param minutos cuántos minutos dura
+     * @throws DOPOSoccerException si los minutos son menos de 1
+     */
+<span class="fc" id="L20">    public PorTiempo(int minutos) throws DOPOSoccerException {</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (minutos &lt; 1) {</span>
+<span class="fc" id="L22">            throw new DOPOSoccerException(DOPOSoccerException.MINUTOS_INVALIDOS);</span>
+        }
+<span class="fc" id="L24">        segundosRestantes = minutos * SEGUNDOS_POR_MINUTO;</span>
+<span class="fc" id="L25">    }</span>
+
+    @Override
+    public void actualizar(double segundos) {
+<span class="fc" id="L29">        segundosRestantes = Math.max(segundosRestantes - segundos, 0);</span>
+<span class="fc" id="L30">    }</span>
+
+    @Override
+    public boolean haTerminado(int golesIzquierdo, int golesDerecho) {
+<span class="fc bfc" id="L34" title="All 4 branches covered.">        return seAcaboElTiempo() &amp;&amp; golesIzquierdo != golesDerecho;</span>
+    }
+
+    /**
+     * Dice si se acabó el tiempo con el marcador empatado.
+     *
+     * @param golesIzquierdo los goles del jugador de la izquierda
+     * @param golesDerecho   los goles del jugador de la derecha
+     * @return true si está en muerte súbita
+     */
+    public boolean enMuerteSubita(int golesIzquierdo, int golesDerecho) {
+<span class="fc bfc" id="L45" title="All 4 branches covered.">        return seAcaboElTiempo() &amp;&amp; golesIzquierdo == golesDerecho;</span>
+    }
+
+    @Override
+    public String getInformacion(int golesIzquierdo, int golesDerecho) {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (enMuerteSubita(golesIzquierdo, golesDerecho)) {</span>
+<span class="fc" id="L51">            return &quot;Muerte súbita&quot;;</span>
+        }
+<span class="fc" id="L53">        int segundos = (int) Math.ceil(segundosRestantes);</span>
+<span class="fc" id="L54">        int minutos = segundos / SEGUNDOS_POR_MINUTO;</span>
+<span class="fc" id="L55">        int resto = segundos % SEGUNDOS_POR_MINUTO;</span>
+<span class="fc" id="L56">        return String.format(&quot;%d:%02d&quot;, minutos, resto);</span>
+    }
+
+    /**
+     * Cuánto tiempo queda.
+     *
+     * @return los segundos que faltan
+     */
+    public double getSegundosRestantes() {
+<span class="fc" id="L65">        return segundosRestantes;</span>
+    }
+
+    private boolean seAcaboElTiempo() {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        return segundosRestantes == 0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

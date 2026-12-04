@@ -20,9 +20,11 @@ public class Partido implements Serializable {
     private Balon balon;
     private List<Balon> balonesFalsos = new ArrayList<>();
     private double tiempoFalsos;
-    private Jugador jugadorIzquierdo, jugadorDerecho;
+    private Jugador jugadorIzquierdo;
+    private Jugador jugadorDerecho;
     private TipoPartido tipoPartido;
-    private boolean terminado, pausado;
+    private boolean terminado;
+    private boolean pausado;
 
     /**
      * Crea el partido con los jugadores en sus puestos y el balón en el centro.

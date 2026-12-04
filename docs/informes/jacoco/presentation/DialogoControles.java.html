@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DialogoControles.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">DialogoControles.java</span></div><h1>DialogoControles.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.util.List;
+import java.util.Map;
+import java.util.Locale;
+
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+
+import domain.DOPOSoccer;
+
+/** Ventana que muestra las teclas de cada jugador al lado de un personaje de ejemplo. */
+public class DialogoControles extends JDialog {
+
+    /**
+     * Crea la ventana.
+     *
+     * @param origen desde dónde se abre la ventana, para que salga encima
+     * @param juego el juego; la pantalla le pide a él toda la información
+     */
+    public DialogoControles(Component origen, DOPOSoccer juego) {
+<span class="nc" id="L39">        super(SwingUtilities.getWindowAncestor(origen), &quot;Controles&quot;, Dialog.ModalityType.APPLICATION_MODAL);</span>
+<span class="nc" id="L40">        setUndecorated(true);</span>
+<span class="nc" id="L41">        setBackground(new Color(0, 0, 0, 0));</span>
+
+<span class="nc" id="L43">        PanelNeon panel = new PanelNeon(Estilo.AMARILLO);</span>
+<span class="nc" id="L44">        panel.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L45">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L46">        c.insets = new Insets(4, 10, 4, 10);</span>
+<span class="nc" id="L47">        c.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L48">        c.gridx = 0;</span>
+<span class="nc" id="L49">        c.gridy = 0;</span>
+<span class="nc" id="L50">        c.gridwidth = 2;</span>
+<span class="nc" id="L51">        panel.add(texto(&quot;CONTROLES&quot;, Estilo.BOTON.deriveFont(24f), Estilo.AMARILLO), c);</span>
+
+<span class="nc" id="L53">        c.gridy = 1;</span>
+<span class="nc" id="L54">        c.gridwidth = 1;</span>
+<span class="nc" id="L55">        c.anchor = GridBagConstraints.NORTH;</span>
+<span class="nc" id="L56">        List&lt;String&gt; personajes = juego.getPersonajes();</span>
+<span class="nc" id="L57">        panel.add(columna(&quot;Jugador 1&quot;, Estilo.CIAN, personajes.get(0), true, Controles.izquierdo()), c);</span>
+<span class="nc" id="L58">        c.gridx = 1;</span>
+<span class="nc" id="L59">        panel.add(columna(&quot;Jugador 2&quot;, Estilo.ROSADO, personajes.get(1 % personajes.size()), false, Controles.derecho()), c);</span>
+
+<span class="nc" id="L61">        c.gridx = 0;</span>
+<span class="nc" id="L62">        c.gridy = 2;</span>
+<span class="nc" id="L63">        c.gridwidth = 2;</span>
+<span class="nc" id="L64">        panel.add(texto(&quot;DURANTE EL PARTIDO&quot;, Estilo.NORMAL.deriveFont(12f), Estilo.CIAN), c);</span>
+<span class="nc" id="L65">        c.gridy = 3;</span>
+<span class="nc" id="L66">        String generales = Controles.nombre(Controles.PAUSA) + &quot;: pausa   ·   &quot;</span>
+<span class="nc" id="L67">            + Controles.nombre(Controles.GUARDAR) + &quot;: guardar (en pausa)   ·   &quot;</span>
+<span class="nc" id="L68">            + Controles.nombre(Controles.TERMINAR) + &quot;: terminar&quot;;</span>
+<span class="nc" id="L69">        panel.add(texto(generales, Estilo.NORMAL.deriveFont(14f), Estilo.TEXTO), c);</span>
+
+<span class="nc" id="L71">        c.gridy = 4;</span>
+<span class="nc" id="L72">        c.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L73">        c.anchor = GridBagConstraints.CENTER;</span>
+<span class="nc" id="L74">        c.insets = new Insets(12, 10, 2, 10);</span>
+<span class="nc" id="L75">        BotonJuego cerrar = new BotonJuego(&quot;Entendido&quot;, Estilo.AMARILLO);</span>
+<span class="nc" id="L76">        cerrar.setFont(Estilo.BOTON.deriveFont(14f));</span>
+<span class="nc" id="L77">        cerrar.setPreferredSize(new Dimension(150, 36));</span>
+<span class="nc" id="L78">        cerrar.addActionListener(e -&gt; dispose());</span>
+<span class="nc" id="L79">        panel.add(cerrar, c);</span>
+
+<span class="nc" id="L81">        getContentPane().add(panel, BorderLayout.CENTER);</span>
+<span class="nc" id="L82">        pack();</span>
+<span class="nc" id="L83">        setLocationRelativeTo(origen);</span>
+<span class="nc" id="L84">    }</span>
+
+    private JPanel columna(String titulo, Color color, String personaje, boolean mirandoDerecha, Controles controles) {
+<span class="nc" id="L87">        JPanel columna = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L88">        columna.setOpaque(false);</span>
+<span class="nc" id="L89">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L90">        c.gridy = 0;</span>
+<span class="nc" id="L91">        c.gridwidth = 2;</span>
+<span class="nc" id="L92">        c.insets = new Insets(2, 6, 2, 6);</span>
+<span class="nc" id="L93">        columna.add(texto(titulo.toUpperCase(Locale.ROOT), Estilo.BOTON, color), c);</span>
+<span class="nc" id="L94">        c.gridy++;</span>
+<span class="nc" id="L95">        columna.add(new Figura(personaje, mirandoDerecha), c);</span>
+<span class="nc" id="L96">        c.gridwidth = 1;</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        for (Map.Entry&lt;String, String&gt; tecla : controles.getTeclas().entrySet()) {</span>
+<span class="nc" id="L98">            c.gridy++;</span>
+<span class="nc" id="L99">            c.gridx = 0;</span>
+<span class="nc" id="L100">            c.anchor = GridBagConstraints.EAST;</span>
+<span class="nc" id="L101">            columna.add(texto(tecla.getKey(), Estilo.NORMAL.deriveFont(13f), Estilo.TEXTO), c);</span>
+<span class="nc" id="L102">            c.gridx = 1;</span>
+<span class="nc" id="L103">            c.anchor = GridBagConstraints.WEST;</span>
+<span class="nc" id="L104">            columna.add(texto(tecla.getValue().toUpperCase(Locale.ROOT), Estilo.NORMAL, color), c);</span>
+<span class="nc" id="L105">        }</span>
+<span class="nc" id="L106">        return columna;</span>
+    }
+
+    private static JLabel texto(String contenido, Font fuente, Color color) {
+<span class="nc" id="L110">        JLabel l = new JLabel(contenido, SwingConstants.CENTER);</span>
+<span class="nc" id="L111">        l.setFont(fuente);</span>
+<span class="nc" id="L112">        l.setForeground(color);</span>
+<span class="nc" id="L113">        return l;</span>
+    }
+
+    private static class Figura extends JComponent {
+        private String personaje;
+        private boolean mirandoDerecha;
+
+<span class="nc" id="L120">        Figura(String personaje, boolean mirandoDerecha) {</span>
+<span class="nc" id="L121">            this.personaje = personaje;</span>
+<span class="nc" id="L122">            this.mirandoDerecha = mirandoDerecha;</span>
+<span class="nc" id="L123">            setPreferredSize(new Dimension(130, 140));</span>
+<span class="nc" id="L124">        }</span>
+
+        @Override
+        protected void paintComponent(Graphics g) {
+<span class="nc" id="L128">            BufferedImage imagen = Apariencia.cuerpo(personaje);</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (imagen == null) {</span>
+<span class="nc" id="L130">                return;</span>
+            }
+<span class="nc" id="L132">            Graphics2D g2 = (Graphics2D) g.create();</span>
+<span class="nc" id="L133">            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);</span>
+<span class="nc" id="L134">            int alto = getHeight();</span>
+<span class="nc" id="L135">            int ancho = alto * imagen.getWidth() / imagen.getHeight();</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">            int sentido = mirandoDerecha ? -1 : 1;</span>
+<span class="nc" id="L137">            int izquierda = getWidth() / 2 - sentido * ancho / 2;</span>
+<span class="nc" id="L138">            g2.drawImage(imagen, izquierda, 0, sentido * ancho, alto, null);</span>
+<span class="nc" id="L139">            g2.dispose();</span>
+<span class="nc" id="L140">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

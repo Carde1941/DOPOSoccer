@@ -12,7 +12,10 @@ public class Balon implements Serializable {
     private static final double REBOTE = 0.75;
     private static final double EMPUJE_CABEZA = 250.0;
     private static final double EMPUJE_LATERAL = 150.0;
-    private double x, y, vx, vy;
+    private double x;
+    private double y;
+    private double vx;
+    private double vy;
     private Poder poder;
 
     /**
@@ -183,17 +186,16 @@ public class Balon implements Serializable {
     public void chocarCon(Jugador jugador) {
         if (!toca(jugador) || poder.esDe(jugador)) {
             return;
+        }
+        if (y < jugador.getY()) {
+            y = jugador.getY() - RADIO;
+            vy = -Math.abs(vy) * REBOTE - EMPUJE_CABEZA;
+        } else if (x < jugador.getX() + jugador.getAncho() / 2) {
+            x = jugador.getX() - RADIO;
+            vx = -Math.abs(vx) * REBOTE - EMPUJE_LATERAL;
         } else {
-            if (y < jugador.getY()) {
-                y = jugador.getY() - RADIO;
-                vy = -Math.abs(vy) * REBOTE - EMPUJE_CABEZA;
-            } else if (x < jugador.getX() + jugador.getAncho() / 2) {
-                x = jugador.getX() - RADIO;
-                vx = -Math.abs(vx) * REBOTE - EMPUJE_LATERAL;
-            } else {
-                x = jugador.getX() + jugador.getAncho() + RADIO;
-                vx = Math.abs(vx) * REBOTE + EMPUJE_LATERAL;
-            }
+            x = jugador.getX() + jugador.getAncho() + RADIO;
+            vx = Math.abs(vx) * REBOTE + EMPUJE_LATERAL;
         }
     }
 

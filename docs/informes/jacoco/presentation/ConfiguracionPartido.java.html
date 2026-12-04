@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConfiguracionPartido.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">ConfiguracionPartido.java</span></div><h1>ConfiguracionPartido.java</h1><pre class="source lang-java linenums">package presentation;
+
+import domain.DOPOSoccer;
+import domain.DOPOSoccerException;
+
+/**
+ * Lo que se escogió en la pantalla &quot;Arma el picadito&quot;: personajes, tipo de partido, máquina y
+ * resolución. Al final se usa para crear el partido.
+ */
+<span class="nc" id="L10">public class ConfiguracionPartido {</span>
+    private String personaje1;
+    private String personaje2;
+    private String tipo;
+    private String maquina;
+    private int ladoMaquina;
+    private int cantidad;
+<span class="nc" id="L17">    private int ancho = 1024;</span>
+<span class="nc" id="L18">    private int alto = 576;</span>
+
+    /**
+     * Guarda el personaje de cada jugador.
+     *
+     * @param personaje1 el personaje del jugador de la izquierda
+     * @param personaje2 el personaje del jugador de la derecha
+     * @return esta misma configuración, para seguir llenándola
+     */
+    public ConfiguracionPartido conPersonajes(String personaje1, String personaje2) {
+<span class="nc" id="L28">        this.personaje1 = personaje1;</span>
+<span class="nc" id="L29">        this.personaje2 = personaje2;</span>
+<span class="nc" id="L30">        return this;</span>
+    }
+
+    /**
+     * Guarda el tipo de partido y su cantidad.
+     *
+     * @param tipo el nombre del tipo de partido, por ejemplo &quot;Por tiempo&quot;
+     * @param cantidad los minutos o los goles
+     * @return esta misma configuración
+     */
+    public ConfiguracionPartido conTipo(String tipo, int cantidad) {
+<span class="nc" id="L41">        this.tipo = tipo;</span>
+<span class="nc" id="L42">        this.cantidad = cantidad;</span>
+<span class="nc" id="L43">        return this;</span>
+    }
+
+    /**
+     * Guarda qué máquina juega y en qué lado.
+     *
+     * @param lado el lado del jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param maquina el nombre de la máquina
+     * @return esta misma configuración
+     */
+    public ConfiguracionPartido conMaquina(int lado, String maquina) {
+<span class="nc" id="L54">        this.ladoMaquina = lado;</span>
+<span class="nc" id="L55">        this.maquina = maquina;</span>
+<span class="nc" id="L56">        return this;</span>
+    }
+
+    /**
+     * Deja el partido entre dos personas.
+     *
+     * @return esta misma configuración
+     */
+    public ConfiguracionPartido sinMaquina() {
+<span class="nc" id="L65">        this.maquina = null;</span>
+<span class="nc" id="L66">        return this;</span>
+    }
+
+    /**
+     * Guarda el tamaño de la ventana del juego.
+     *
+     * @param ancho el ancho de la ventana
+     * @param alto el alto de la ventana
+     * @return esta misma configuración
+     */
+    public ConfiguracionPartido conResolucion(int ancho, int alto) {
+<span class="nc" id="L77">        this.ancho = ancho;</span>
+<span class="nc" id="L78">        this.alto = alto;</span>
+<span class="nc" id="L79">        return this;</span>
+    }
+
+    /**
+     * Crea el partido en el juego con todo lo que se escogió.
+     *
+     * @param juego el juego; la pantalla le pide a él toda la información
+     * @throws DOPOSoccerException si algo de lo escogido no existe
+     */
+    public void construir(DOPOSoccer juego) throws DOPOSoccerException {
+<span class="nc" id="L89">        juego.nuevoPartido(tipo, cantidad);</span>
+<span class="nc" id="L90">        juego.elegirPersonaje(DOPOSoccer.IZQUIERDO, personaje1);</span>
+<span class="nc" id="L91">        juego.elegirPersonaje(DOPOSoccer.DERECHO, personaje2);</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">        if (maquina != null) {</span>
+<span class="nc" id="L93">            juego.ponerMaquina(ladoMaquina, maquina);</span>
+        }
+<span class="nc" id="L95">    }</span>
+
+<span class="nc" id="L97">    public int getAncho() { return ancho; }</span>
+<span class="nc" id="L98">    public int getAlto() { return alto; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PanelConFondo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">PanelConFondo.java</span></div><h1>PanelConFondo.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.Color;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+
+import javax.swing.JPanel;
+
+/** Pantalla con una imagen de fondo. */
+public class PanelConFondo extends JPanel {
+<span class="nc" id="L14">    private static final Color VELO = new Color(10, 30, 60, 140);</span>
+    private String imagen;
+    private boolean conVelo;
+
+    /**
+     * Crea la pantalla.
+     *
+     * @param imagen el nombre de la imagen de fondo
+     * @param conVelo true para oscurecer un poco el fondo y que se lea mejor lo de encima
+     */
+<span class="nc" id="L24">    public PanelConFondo(String imagen, boolean conVelo) {</span>
+<span class="nc" id="L25">        this.imagen = imagen;</span>
+<span class="nc" id="L26">        this.conVelo = conVelo;</span>
+<span class="nc" id="L27">        setOpaque(true);</span>
+<span class="nc" id="L28">    }</span>
+
+    @Override
+    protected void paintComponent(Graphics g) {
+<span class="nc" id="L32">        super.paintComponent(g);</span>
+<span class="nc" id="L33">        Graphics2D g2 = (Graphics2D) g.create();</span>
+<span class="nc" id="L34">        int ancho = getWidth();</span>
+<span class="nc" id="L35">        int alto = getHeight();</span>
+<span class="nc" id="L36">        BufferedImage fondo = Imagenes.get(imagen);</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (fondo != null) {</span>
+<span class="nc" id="L38">            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);</span>
+<span class="nc" id="L39">            double escala = Math.max((double) ancho / fondo.getWidth(), (double) alto / fondo.getHeight());</span>
+<span class="nc" id="L40">            int w = (int) Math.ceil(fondo.getWidth() * escala);</span>
+<span class="nc" id="L41">            int h = (int) Math.ceil(fondo.getHeight() * escala);</span>
+<span class="nc" id="L42">            g2.drawImage(fondo, (ancho - w) / 2, (alto - h) / 2, w, h, null);</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">            if (conVelo){</span>
+<span class="nc" id="L44">                g2.setColor(VELO);</span>
+<span class="nc" id="L45">                g2.fillRect(0, 0, ancho, alto);</span>
+        }
+<span class="nc" id="L47">        } else {</span>
+<span class="nc" id="L48">            g2.setPaint(new GradientPaint(0, 0, Estilo.PANEL, 0, alto, Estilo.FONDO));</span>
+<span class="nc" id="L49">            g2.fillRect(0, 0, ancho, alto);</span>
+        }
+<span class="nc" id="L51">        g2.dispose();</span>
+<span class="nc" id="L52">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

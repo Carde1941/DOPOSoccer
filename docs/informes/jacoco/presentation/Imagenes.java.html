@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Imagenes.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">Imagenes.java</span></div><h1>Imagenes.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.logging.Logger;
+
+import javax.imageio.ImageIO;
+
+/** Carga las imágenes del juego y las guarda para no leerlas dos veces. */
+public final class Imagenes {
+    private static final String CARPETA = &quot;imagenes/&quot;;
+<span class="nc" id="L15">    private static final Logger LOG = Logger.getLogger(Imagenes.class.getName());</span>
+<span class="nc" id="L16">    private static final Map&lt;String, BufferedImage&gt; CACHE = new HashMap&lt;&gt;();</span>
+
+    private Imagenes() {
+    }
+
+    /**
+     * Busca una imagen dentro de la carpeta de imágenes.
+     *
+     * @param nombre la ruta de la imagen dentro de la carpeta, por ejemplo &quot;cabezas/nigeria.png&quot;
+     * @return la imagen, o null si no existe
+     */
+    public static BufferedImage get(String nombre) {
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (CACHE.containsKey(nombre)) {</span>
+<span class="nc" id="L29">            return CACHE.get(nombre);</span>
+        }
+<span class="nc" id="L31">        BufferedImage imagen = null;</span>
+<span class="nc" id="L32">        try (InputStream entrada = Imagenes.class.getResourceAsStream(CARPETA + nombre)) {</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">            if (entrada == null) {</span>
+<span class="nc" id="L34">                LOG.warning(&quot;No se encontró la imagen &quot; + CARPETA + nombre + &quot;; se usará el fondo por defecto.&quot;);</span>
+            } else {
+<span class="nc" id="L36">                imagen = ImageIO.read(entrada);</span>
+            }
+<span class="nc" id="L38">        } catch (IOException e) {</span>
+<span class="nc" id="L39">            LOG.warning(&quot;No se pudo leer la imagen &quot; + CARPETA + nombre + &quot;: &quot; + e.getMessage());</span>
+<span class="nc" id="L40">        }</span>
+<span class="nc" id="L41">        CACHE.put(nombre, imagen);</span>
+<span class="nc" id="L42">        return imagen;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

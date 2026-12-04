@@ -13,17 +13,17 @@ import java.util.function.Supplier;
  * basta con registrarlo
  * aquí.
  */
-public class Catalogo {
+public final class Catalogo {
 
     private static final Map<String, Supplier<Controlador>> MAQUINAS = new LinkedHashMap<>();
     private static final Map<String, CreadorTipoPartido> TIPOS = new LinkedHashMap<>();
     private static final Map<String, Supplier<Personaje>> PERSONAJES = new LinkedHashMap<>();
 
     static {
-        registrarPersonaje(Corea::new );
-        registrarPersonaje(Camerun::new );
-        registrarPersonaje(Nigeria::new );
-        registrarPersonaje(EstadosUnidos::new );
+        registrarPersonaje(Corea::new);
+        registrarPersonaje(Camerun::new);
+        registrarPersonaje(Nigeria::new);
+        registrarPersonaje(EstadosUnidos::new);
         MAQUINAS.put("Torpe", Torpe::new);
         MAQUINAS.put("Ofensiva", Ofensiva::new);
         MAQUINAS.put("Defensiva", Defensiva::new);
@@ -35,9 +35,9 @@ public class Catalogo {
     private Catalogo() {
     }
 
-    private static void registrarPersonaje(Supplier<Personaje> creador){
+    private static void registrarPersonaje(Supplier<Personaje> creador) {
         String nombre = creador.get().getNombre();
-        if (PERSONAJES.containsKey(nombre)){
+        if (PERSONAJES.containsKey(nombre)) {
             throw new IllegalStateException("Hay dos personajes llamados " + nombre);
         }
         PERSONAJES.put(nombre, creador);

@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Jugador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Jugador.java</span></div><h1>Jugador.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.*;
+
+/**
+ * Un jugador en la cancha: dónde está, cuánta vida tiene, sus goles y puntos,
+ * su personaje, su barra
+ * de poder, el efecto que tenga encima y quién lo maneja.
+ */
+public class Jugador implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private static final double DANO_BASE_PATADA = 10.0;
+    private static final double DURACION_ATURDIMIENTO = 3.0;
+    private static final double ANCHO = 70.0;
+    private static final double ALTO = 110.0;
+    private static final double VELOCIDAD_BASE = 280.0;
+    private static final double IMPULSO_SALTO_BASE = 720.0;
+    private static final double DURACION_PATADA = 0.25;
+    private static final double TIRO_VX = 650.0;
+    private static final double TIRO_VY = 750.0;
+    private Estadisticas estadisticas;
+    private BarraPoder barra;
+    private Tiro tiro;
+    private Controlador controlador;
+    private Personaje personaje;
+    private Efecto efecto;
+    private double vida;
+    private double tiempoAturdido;
+    private double x;
+    private double y;
+    private double vy;
+    private double tiempoPatada;
+    private boolean enSuelo;
+    private boolean patadaPendiente;
+    private boolean conAura;
+    private int goles;
+    private int puntos;
+    private transient int direccion;
+
+    /**
+     * Crea un jugador con Nigeria como personaje.
+     *
+     * @param estadisticas las estadísticas del jugador
+     */
+    public Jugador(Estadisticas estadisticas) {
+<span class="fc" id="L46">        this(estadisticas, new Nigeria());</span>
+<span class="fc" id="L47">    }</span>
+
+    /**
+     * Crea un jugador con el personaje escogido. Arranca con la vida llena, sin
+     * efecto y manejado por
+     * una persona.
+     *
+     * @param estadisticas las estadísticas del jugador
+     * @param personaje    el personaje
+     */
+<span class="fc" id="L57">    public Jugador(Estadisticas estadisticas, Personaje personaje) {</span>
+<span class="fc" id="L58">        this.estadisticas = estadisticas;</span>
+<span class="fc" id="L59">        this.personaje = personaje;</span>
+<span class="fc" id="L60">        barra = new BarraPoder();</span>
+<span class="fc" id="L61">        tiro = new TiroParabolico(TIRO_VX, TIRO_VY);</span>
+<span class="fc" id="L62">        controlador = new Humano();</span>
+<span class="fc" id="L63">        efecto = new SinEfecto();</span>
+<span class="fc" id="L64">        vida = estadisticas.vidaMaxima();</span>
+<span class="fc" id="L65">        goles = 0;</span>
+<span class="fc" id="L66">        puntos = 0;</span>
+<span class="fc" id="L67">        tiempoAturdido = 0;</span>
+<span class="fc" id="L68">    }</span>
+
+    /**
+     * Cuánta vida quita una patada normal, según el nivel de Kick.
+     *
+     * @return el daño
+     */
+    public double danoPatada() {
+<span class="fc" id="L76">        return DANO_BASE_PATADA * estadisticas.multiplicadorKick();</span>
+    }
+
+    /**
+     * Le quita vida al jugador. Si llega a cero, queda aturdido unos segundos. Si
+     * ya está aturdido, no
+     * le pasa nada.
+     *
+     * @param dano cuánta vida le quita
+     */
+    public void recibirDano(double dano) {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (estaAturdido()) {</span>
+<span class="fc" id="L88">            return;</span>
+        }
+<span class="fc" id="L90">        vida = Math.max(vida - dano, 0);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (vida == 0) {</span>
+<span class="fc" id="L92">            tiempoAturdido = DURACION_ATURDIMIENTO;</span>
+        }
+<span class="fc" id="L94">    }</span>
+
+    /**
+     * Dice si el jugador está aturdido.
+     *
+     * @return true si está aturdido
+     */
+    public boolean estaAturdido() {
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        return tiempoAturdido &gt; 0;</span>
+    }
+
+    /**
+     * Avanza todo lo del jugador que depende del tiempo: la barra de poder, el
+     * efecto, el aturdimiento
+     * y la patada. Cuando el aturdimiento se acaba, recupera toda la vida.
+     *
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     */
+    public void actualizar(double segundos) {
+<span class="fc" id="L113">        barra.actualizar(segundos);</span>
+<span class="fc" id="L114">        efecto.actualizar(segundos);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (efecto.haTerminado()) {</span>
+<span class="fc" id="L116">            efecto = new SinEfecto();</span>
+        }
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (estaAturdido()) {</span>
+<span class="fc" id="L119">            tiempoAturdido -= segundos;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            if (tiempoAturdido &lt;= 0) {</span>
+<span class="fc" id="L121">                tiempoAturdido = 0;</span>
+<span class="fc" id="L122">                vida = estadisticas.vidaMaxima();</span>
+            }
+        }
+<span class="fc" id="L125">        tiempoPatada = Math.max(tiempoPatada - segundos, 0);</span>
+<span class="fc" id="L126">    }</span>
+
+    /**
+     * Pone al jugador en un punto, quieto y en el suelo. Se usa para el saque.
+     *
+     * @param x la posición de izquierda a derecha
+     * @param y la posición de arriba hacia abajo (en pantalla, y crece hacia abajo)
+     */
+    public void colocar(double x, double y) {
+<span class="fc" id="L135">        this.x = x;</span>
+<span class="fc" id="L136">        this.y = y;</span>
+<span class="fc" id="L137">        vy = 0;</span>
+<span class="fc" id="L138">        direccion = 0;</span>
+<span class="fc" id="L139">        enSuelo = true;</span>
+<span class="fc" id="L140">    }</span>
+
+    /** Salta, si está en el suelo y nada se lo impide. */
+    public void saltar() {
+<span class="fc bfc" id="L144" title="All 6 branches covered.">        if (enSuelo &amp;&amp; !estaAturdido() &amp;&amp; efecto.puedeSaltar()) {</span>
+<span class="fc" id="L145">            vy = -IMPULSO_SALTO_BASE * estadisticas.multiplicadorJump();</span>
+<span class="fc" id="L146">            enSuelo = false;</span>
+        }
+<span class="fc" id="L148">    }</span>
+
+    /**
+     * Mueve al jugador según hacia dónde camina, la gravedad y su efecto, sin
+     * dejarlo salirse de la
+     * cancha.
+     *
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     * @param cancha   la cancha donde se juega
+     */
+    public void moverse(double segundos, Cancha cancha) {
+<span class="fc" id="L159">        enSuelo = false;</span>
+<span class="fc bfc" id="L160" title="All 4 branches covered.">        if (!estaAturdido() &amp;&amp; efecto.puedeMoverse()) {</span>
+<span class="fc" id="L161">            x += direccion * VELOCIDAD_BASE * estadisticas.multiplicadorSpeed() * efecto.getFactorVelocidad()</span>
+                    * segundos;
+        }
+<span class="fc" id="L164">        x += efecto.getArrastre() * segundos;</span>
+<span class="fc" id="L165">        vy += cancha.getGravedad() * segundos;</span>
+<span class="fc" id="L166">        y += vy * segundos;</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (y + ALTO &gt; cancha.getSuelo()) {</span>
+<span class="fc" id="L168">            y = cancha.getSuelo() - ALTO;</span>
+<span class="fc" id="L169">            vy = 0;</span>
+<span class="fc" id="L170">            enSuelo = true;</span>
+        }
+<span class="fc" id="L172">        limitarA(cancha);</span>
+<span class="fc" id="L173">    }</span>
+
+    /**
+     * Si los dos jugadores se están tocando, los separa para que no se atraviesen.
+     *
+     * @param otro   el otro jugador
+     * @param cancha la cancha donde se juega
+     */
+    public void chocarCon(Jugador otro, Cancha cancha) {
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (!ocupaZona(otro.x, otro.y, otro.getAncho(), otro.getAlto())) {</span>
+<span class="fc" id="L183">            return;</span>
+        }
+<span class="fc" id="L185">        double solapeX = Math.min(x + ANCHO, otro.x + otro.getAncho()) - Math.max(x, otro.x);</span>
+<span class="fc" id="L186">        double solapeY = Math.min(y + ALTO, otro.y + otro.getAlto()) - Math.max(y, otro.y);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (solapeY &lt; solapeX) {</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">            Jugador arriba = (y &lt; otro.y) ? this : otro;</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">            Jugador abajo = (arriba == this) ? otro : this;</span>
+<span class="fc" id="L190">            arriba.pararseSobre(abajo);</span>
+<span class="fc" id="L191">        } else {</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            Jugador izquierdo = (x &lt;= otro.x) ? this : otro;</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            Jugador derecho = (izquierdo == this) ? otro : this;</span>
+<span class="fc" id="L194">            separar(izquierdo, derecho, solapeX, cancha);</span>
+        }
+<span class="fc" id="L196">    }</span>
+
+    private void pararseSobre(Jugador otro) {
+<span class="fc" id="L199">        y = otro.y - ALTO;</span>
+<span class="fc" id="L200">        vy = 0;</span>
+<span class="fc" id="L201">        enSuelo = true;</span>
+<span class="fc" id="L202">    }</span>
+
+    private static void separar(Jugador izquierdo, Jugador derecho, double solape, Cancha cancha) {
+<span class="fc" id="L205">        izquierdo.x -= solape / 2;</span>
+<span class="fc" id="L206">        derecho.x += solape / 2;</span>
+<span class="fc" id="L207">        izquierdo.limitarA(cancha);</span>
+<span class="fc" id="L208">        derecho.limitarA(cancha);</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        if (izquierdo.x + izquierdo.getAncho() &gt; derecho.x) {</span>
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">            if (izquierdo.x &lt;= 0) {</span>
+<span class="fc" id="L211">                derecho.x = izquierdo.x + izquierdo.getAncho();</span>
+            } else {
+<span class="nc" id="L213">                izquierdo.x = derecho.x - izquierdo.getAncho();</span>
+            }
+        }
+<span class="fc" id="L216">    }</span>
+
+    private void limitarA(Cancha cancha) {
+<span class="fc" id="L219">        x = Math.max(x, 0);</span>
+<span class="fc" id="L220">        x = Math.min(x, cancha.getAncho() - ANCHO);</span>
+<span class="fc" id="L221">    }</span>
+
+    /**
+     * Empieza una patada, si no está aturdido, no está pateando ya y su efecto lo
+     * deja.
+     */
+    public void patear() {
+<span class="fc bfc" id="L228" title="All 6 branches covered.">        if (!estaAturdido() &amp;&amp; !estaPateando() &amp;&amp; efecto.puedePatear()) {</span>
+<span class="fc" id="L229">            tiempoPatada = DURACION_PATADA;</span>
+<span class="fc" id="L230">            patadaPendiente = true;</span>
+        }
+<span class="fc" id="L232">    }</span>
+
+    /**
+     * Dice si el jugador está en medio de una patada.
+     *
+     * @return true si está pateando
+     */
+    public boolean estaPateando() {
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        return tiempoPatada &gt; 0;</span>
+    }
+
+    /**
+     * Avisa una sola vez que hay una patada nueva, para que el partido la revise
+     * solo una vez.
+     *
+     * @return true si había una patada sin revisar
+     */
+    public boolean consumirPatada() {
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (patadaPendiente) {</span>
+<span class="fc" id="L251">            patadaPendiente = false;</span>
+<span class="fc" id="L252">            return true;</span>
+        }
+<span class="fc" id="L254">        return false;</span>
+    }
+
+    /**
+     * Patea el balón con la patada normal.
+     *
+     * @param balon   el balón
+     * @param sentido 1 si sale hacia la derecha y -1 si sale hacia la izquierda
+     */
+    public void patearBalon(Balon balon, int sentido) {
+<span class="fc" id="L264">        tiro.impulsar(balon, sentido);</span>
+<span class="fc" id="L265">    }</span>
+
+    /**
+     * Activa el poder: si la barra está llena, el jugador queda con el aura y la
+     * barra se vacía.
+     */
+    public void activarPoder() {
+<span class="fc bfc" id="L272" title="All 6 branches covered.">        if (barra.estaLlena() &amp;&amp; !conAura &amp;&amp; !estaAturdido()) {</span>
+<span class="fc" id="L273">            conAura = true;</span>
+<span class="fc" id="L274">            barra.vaciar();</span>
+        }
+<span class="fc" id="L276">    }</span>
+
+    /**
+     * Dice si el jugador tiene el poder activado y listo para lanzar.
+     *
+     * @return true si tiene el aura
+     */
+    public boolean tieneAura() {
+<span class="fc" id="L284">        return conAura;</span>
+    }
+
+    /**
+     * Lanza el tiro de poder de su personaje: impulsa el balón y le carga el daño y
+     * el efecto que le
+     * va a dejar al rival.
+     *
+     * @param balon   el balón
+     * @param sentido 1 si sale hacia la derecha y -1 si sale hacia la izquierda
+     */
+    public void lanzarPoder(Balon balon, int sentido) {
+<span class="fc" id="L296">        conAura = false;</span>
+<span class="fc" id="L297">        Tiro tiroPoder = personaje.crearTiroPoder();</span>
+<span class="fc" id="L298">        tiroPoder.impulsar(balon, sentido);</span>
+<span class="fc" id="L299">        double dano = personaje.getDanoTiro() * estadisticas.multiplicadorKick();</span>
+<span class="fc" id="L300">        balon.cargarPoder(new TiroPoder(this, dano, personaje.crearEfecto(), tiroPoder.getFactorGravedad()));</span>
+<span class="fc" id="L301">    }</span>
+
+    /**
+     * Le pone un efecto al jugador. Si ya tenía uno, el nuevo lo reemplaza.
+     *
+     * @param nuevo   el efecto nuevo
+     * @param partido el partido que se está jugando
+     */
+    public void aplicarEfecto(Efecto nuevo, Partido partido) {
+<span class="fc" id="L310">        efecto = nuevo;</span>
+<span class="fc" id="L311">        efecto.alEmpezar(this, partido);</span>
+<span class="fc" id="L312">    }</span>
+
+    /**
+     * Lanza al jugador hacia arriba.
+     *
+     * @param impulso qué tan fuerte sale hacia arriba
+     */
+    public void lanzarArriba(double impulso) {
+<span class="fc" id="L320">        vy = -impulso;</span>
+<span class="fc" id="L321">        enSuelo = false;</span>
+<span class="fc" id="L322">    }</span>
+
+    /**
+     * Dice si el jugador toca un rectángulo de la cancha.
+     *
+     * @param zonaX dónde empieza la zona, de izquierda a derecha
+     * @param zonaY dónde empieza la zona, de arriba hacia abajo
+     * @param ancho el ancho
+     * @param alto  el alto
+     * @return true si lo toca
+     */
+    public boolean ocupaZona(double zonaX, double zonaY, double ancho, double alto) {
+<span class="pc bpc" id="L334" title="2 of 8 branches missed.">        return x &lt; zonaX + ancho &amp;&amp; x + ANCHO &gt; zonaX &amp;&amp; y &lt; zonaY + alto &amp;&amp; y + ALTO &gt; zonaY;</span>
+    }
+
+    /**
+     * Cambia quién maneja al jugador.
+     *
+     * @param controlador quién va a manejar al jugador: una persona o una máquina
+     */
+    public void setControlador(Controlador controlador) {
+<span class="fc" id="L343">        this.controlador = controlador;</span>
+<span class="fc" id="L344">    }</span>
+
+    /**
+     * Le pregunta a su controlador qué hacer.
+     *
+     * @param partido  el partido que se está jugando
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     */
+    public void decidir(Partido partido, double segundos) {
+<span class="fc" id="L353">        controlador.decidir(this, partido, segundos);</span>
+<span class="fc" id="L354">    }</span>
+
+    /**
+     * Dice si al jugador lo maneja una persona.
+     *
+     * @return true si se maneja con el teclado
+     */
+    public boolean usaTeclado() {
+<span class="fc" id="L362">        return controlador.usaTeclado();</span>
+    }
+
+    /** Empieza a caminar hacia la izquierda. */
+    public void moverIzquierda() {
+<span class="fc" id="L367">        direccion = -1;</span>
+<span class="fc" id="L368">    }</span>
+
+    /** Empieza a caminar hacia la derecha. */
+    public void moverDerecha() {
+<span class="fc" id="L372">        direccion = 1;</span>
+<span class="fc" id="L373">    }</span>
+
+    /** Deja de caminar. */
+    public void detenerse() {
+<span class="fc" id="L377">        direccion = 0;</span>
+<span class="fc" id="L378">    }</span>
+
+    /** Le suma un gol. */
+    public void anotarGol() {
+<span class="fc" id="L382">        goles += 1;</span>
+<span class="fc" id="L383">    }</span>
+
+    /**
+     * Le suma puntos.
+     *
+     * @param cantidad cuántos puntos
+     */
+    public void sumarPuntos(int cantidad) {
+<span class="fc" id="L391">        puntos += cantidad;</span>
+<span class="fc" id="L392">    }</span>
+
+    /**
+     * Le avisa que le metieron un gol, para darle el empujón en la barra de poder.
+     */
+    public void recibirGol() {
+<span class="fc" id="L398">        barra.recibirGol();</span>
+<span class="fc" id="L399">    }</span>
+
+    /**
+     * La vida que le queda.
+     *
+     * @return la vida
+     */
+    public double getVida() {
+<span class="fc" id="L407">        return vida;</span>
+    }
+
+    /**
+     * Los goles que lleva.
+     *
+     * @return los goles
+     */
+    public int getGoles() {
+<span class="fc" id="L416">        return goles;</span>
+    }
+
+    /**
+     * Los puntos que ganó en el partido.
+     *
+     * @return los puntos
+     */
+    public int getPuntos() {
+<span class="fc" id="L425">        return puntos;</span>
+    }
+
+    /**
+     * Su barra de poder.
+     *
+     * @return la barra
+     */
+    public BarraPoder getBarra() {
+<span class="fc" id="L434">        return barra;</span>
+    }
+
+    /**
+     * Sus estadísticas.
+     *
+     * @return las estadísticas
+     */
+    public Estadisticas getEstadisticas() {
+<span class="fc" id="L443">        return estadisticas;</span>
+    }
+
+    /**
+     * Su personaje.
+     *
+     * @return el personaje
+     */
+    public Personaje getPersonaje() {
+<span class="fc" id="L452">        return personaje;</span>
+    }
+
+    /**
+     * Le cambia el personaje.
+     *
+     * @param personaje el personaje nuevo
+     */
+    public void setPersonaje(Personaje personaje) {
+<span class="fc" id="L461">        this.personaje = personaje;</span>
+<span class="fc" id="L462">    }</span>
+
+    /**
+     * El efecto que tiene encima.
+     *
+     * @return el efecto; nunca es null
+     */
+    public Efecto getEfecto() {
+<span class="fc" id="L470">        return efecto;</span>
+    }
+
+    /**
+     * Dónde está su borde izquierdo.
+     *
+     * @return la posición horizontal
+     */
+    public double getX() {
+<span class="fc" id="L479">        return x;</span>
+    }
+
+    /**
+     * Dónde está su borde de arriba.
+     *
+     * @return la posición vertical
+     */
+    public double getY() {
+<span class="fc" id="L488">        return y;</span>
+    }
+
+    /**
+     * Su ancho.
+     *
+     * @return el ancho
+     */
+    public double getAncho() {
+<span class="fc" id="L497">        return ANCHO;</span>
+    }
+
+    /**
+     * Su alto.
+     *
+     * @return el alto
+     */
+    public double getAlto() {
+<span class="fc" id="L506">        return ALTO;</span>
+    }
+
+    /**
+     * Dice si está parado en el suelo.
+     *
+     * @return true si está en el suelo
+     */
+    public boolean estaEnSuelo() {
+<span class="fc" id="L515">        return enSuelo;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

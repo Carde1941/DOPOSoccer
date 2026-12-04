@@ -9,6 +9,7 @@ public class Humano implements Controlador {
 
     @Override
     public void decidir(Jugador propio, Partido partido, double segundos) {
+        // la persona decide con el teclado, no hay nada que calcular.
     }
 
     @Override
