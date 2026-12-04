@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Apariencia.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">Apariencia.java</span></div><h1>Apariencia.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.text.Normalizer;
+import java.util.Map;
+import java.util.Locale;
+
+/**
+ * Cómo se ve cada personaje: sus imágenes y el color de su aura. Las imágenes se buscan con el nombre
+ * del personaje en minúsculas, sin tildes y con guiones; si un personaje no tiene las suyas, se usa
+ * una genérica.
+ */
+public final class Apariencia {
+<span class="nc" id="L15">    private static final Color AURA_POR_DEFECTO = Color.WHITE;</span>
+    private static final String GENERICA = &quot;generico.png&quot;;
+<span class="nc" id="L17">    private static final Map&lt;String, Color&gt; AURAS = Map.of(</span>
+        &quot;Corea del Sur&quot;, new Color(70, 150, 255),
+        &quot;Camerún&quot;, new Color(255, 225, 60),
+        &quot;Nigeria&quot;, new Color(70, 230, 130),
+        &quot;Estados Unidos&quot;, new Color(195, 120, 255));
+
+    private Apariencia() {
+    }
+
+    /**
+     * El color del aura de un personaje.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return su color, o blanco si no tiene uno
+     */
+    public static Color aura(String personaje) {
+<span class="nc" id="L33">        return AURAS.getOrDefault(personaje, AURA_POR_DEFECTO);</span>
+    }
+
+    /**
+     * La imagen de cuerpo completo del personaje, la que sale en las tarjetas.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return la imagen
+     */
+    public static BufferedImage cuerpo(String personaje) {
+<span class="nc" id="L43">        return imagen(&quot;personajes/&quot;, personaje);</span>
+    }
+
+    /**
+     * La cabeza del personaje, la que se ve en la cancha.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return la imagen
+     */
+    public static BufferedImage cabeza(String personaje) {
+<span class="nc" id="L53">        return imagen(&quot;cabezas/&quot;, personaje);</span>
+    }
+
+    /**
+     * El guayo del personaje.
+     *
+     * @param personaje el nombre del personaje, por ejemplo &quot;Camerún&quot;
+     * @return la imagen
+     */
+    public static BufferedImage guayo(String personaje) {
+<span class="nc" id="L63">        return imagen(&quot;guayos/&quot;, personaje);</span>
+    }
+
+    private static BufferedImage imagen(String carpeta, String personaje) {
+<span class="nc" id="L67">        BufferedImage propia = Imagenes.get(carpeta + archivo(personaje));</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (propia != null) {</span>
+<span class="nc" id="L69">            return propia;</span>
+        }
+<span class="nc" id="L71">        return Imagenes.get(carpeta + GENERICA);</span>
+    }
+
+    private static String archivo(String personaje) {
+<span class="nc" id="L75">        String sinTildes = Normalizer.normalize(personaje, Normalizer.Form.NFD).replaceAll(&quot;\\p{M}&quot;, &quot;&quot;);</span>
+<span class="nc" id="L76">        return sinTildes.toLowerCase(Locale.ROOT).replace(' ', '-') + &quot;.png&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

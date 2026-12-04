@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Empuje.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Empuje.java</span></div><h1>Empuje.java</h1><pre class="source lang-java linenums">package domain;
+
+/**
+ * El efecto del Aura Azul de Corea: el rival sale volando hacia su propio arco
+ * y no se controla
+ * mientras dura.
+ */
+public class Empuje extends Efecto {
+    private static final long serialVersionUID = 1L;
+    private static final double DURACION = 1.5;
+    private static final double VELOCIDAD = 450;
+    private static final double IMPULSO_ARRIBA = 300;
+    private int sentido;
+
+    /** Crea el efecto con su duración. */
+    public Empuje() {
+<span class="fc" id="L17">        super(DURACION);</span>
+<span class="fc" id="L18">    }</span>
+
+    @Override
+    public String getDescripcion() {
+<span class="fc" id="L22">        return &quot;Sale lanzado hacia su propio arco y no se controla.&quot;;</span>
+    }
+
+    @Override
+    public String getNombre() {
+<span class="fc" id="L27">        return &quot;Empuje&quot;;</span>
+    }
+
+    /**
+     * Lanza al jugador un poco hacia arriba.
+     *
+     * @param afectado el jugador que recibió el efecto
+     * @param partido  el partido que se está jugando
+     */
+    @Override
+    public void alEmpezar(Jugador afectado, Partido partido) {
+<span class="fc" id="L38">        sentido = partido.sentidoHaciaSuArco(afectado);</span>
+<span class="fc" id="L39">        afectado.lanzarArriba(IMPULSO_ARRIBA);</span>
+<span class="fc" id="L40">    }</span>
+
+    @Override
+    public boolean puedeMoverse() {
+<span class="fc" id="L44">        return false;</span>
+    }
+
+    @Override
+    public double getArrastre() {
+<span class="fc" id="L49">        return sentido * VELOCIDAD;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

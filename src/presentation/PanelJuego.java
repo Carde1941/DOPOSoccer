@@ -17,7 +17,10 @@ import javax.swing.JFileChooser;
 import domain.DOPOSoccer;
 import domain.DOPOSoccerException;
 
-/** La pantalla del partido. Escucha el teclado, avanza el juego unas 60 veces por segundo y lo dibuja. */
+/**
+ * La pantalla del partido. Escucha el teclado, avanza el juego unas 60 veces
+ * por segundo y lo dibuja.
+ */
 public class PanelJuego extends JPanel {
     private static final int MILISEGUNDOS_POR_CUADRO = 16;
     private static final double MAXIMO_SEGUNDOS_POR_CUADRO = 0.05;
@@ -30,26 +33,25 @@ public class PanelJuego extends JPanel {
     private long ultimoInstante;
     private Vista escena;
 
-
     /**
      * Crea la pantalla del partido.
      *
-     * @param ventana la ventana principal del juego
-     * @param juego el juego; la pantalla le pide a él toda la información
+     * @param ventana       la ventana principal del juego
+     * @param juego         el juego; la pantalla le pide a él toda la información
      * @param configuracion lo que se escogió en la pantalla de configuración
      */
     public PanelJuego(DOPOSoccerGUI ventana, DOPOSoccer juego, ConfiguracionPartido configuracion) {
-    this.ventana = ventana;
-    this.juego = juego;
-    setPreferredSize(new Dimension(configuracion.getAncho(), configuracion.getAlto()));
-    escena = new VistaCompuesta()
-        .agregar(new VistaCancha())
-        .agregar(new VistaJugador(DOPOSoccer.IZQUIERDO))
-        .agregar(new VistaJugador(DOPOSoccer.DERECHO))
-        .agregar(new VistaBalon())
-        .agregar(new VistaMarcador())
-        .agregar(new VistaPausa());
-    setFocusable(true);
+        this.ventana = ventana;
+        this.juego = juego;
+        setPreferredSize(new Dimension(configuracion.getAncho(), configuracion.getAlto()));
+        escena = new VistaCompuesta()
+                .agregar(new VistaCancha())
+                .agregar(new VistaJugador(DOPOSoccer.IZQUIERDO))
+                .agregar(new VistaJugador(DOPOSoccer.DERECHO))
+                .agregar(new VistaBalon())
+                .agregar(new VistaMarcador())
+                .agregar(new VistaPausa());
+        setFocusable(true);
         agregarControles(Controles.izquierdo());
         agregarControles(Controles.derecho());
 
@@ -80,13 +82,13 @@ public class PanelJuego extends JPanel {
         long ahora = System.nanoTime();
         double segundos = Math.min((ahora - ultimoInstante) / 1_000_000_000.0, MAXIMO_SEGUNDOS_POR_CUADRO);
         ultimoInstante = ahora;
-        while (segundos > 0){
+        while (segundos > 0) {
             double paso = Math.min(segundos, PASO_FISICA);
             juego.actualizar(paso);
             segundos -= paso;
         }
         repaint();
-        if (juego.haTerminado()){
+        if (juego.haTerminado()) {
             terminarJuego();
         }
     }
@@ -96,58 +98,58 @@ public class PanelJuego extends JPanel {
         ventana.guardarProgreso();
         int ganador = juego.getGanador();
         String mensaje;
-        if (ganador == DOPOSoccer.EMPATE){
+        if (ganador == DOPOSoccer.EMPATE) {
             mensaje = "Empate";
-        } else if (ganador == DOPOSoccer.IZQUIERDO){
+        } else if (ganador == DOPOSoccer.IZQUIERDO) {
             mensaje = "Ganó el jugador izquierdo";
         } else {
             mensaje = "Ganó el jugador derecho";
         }
         mensaje += "\nMarcador: " + juego.getGoles(DOPOSoccer.IZQUIERDO) + "-" + juego.getGoles(DOPOSoccer.DERECHO);
         mensaje += "\nPuntos jugador izquierdo: " + juego.getPuntos(DOPOSoccer.IZQUIERDO)
-            + " (acumulados: " + juego.getPuntosAcumulados(DOPOSoccer.IZQUIERDO) + ")";
+                + " (acumulados: " + juego.getPuntosAcumulados(DOPOSoccer.IZQUIERDO) + ")";
         mensaje += "\nPuntos jugador derecho: " + juego.getPuntos(DOPOSoccer.DERECHO)
-            + " (acumulados: " + juego.getPuntosAcumulados(DOPOSoccer.DERECHO) + ")";
-        JOptionPane.showMessageDialog(this, mensaje,"Fin del partido", JOptionPane.INFORMATION_MESSAGE);
+                + " (acumulados: " + juego.getPuntosAcumulados(DOPOSoccer.DERECHO) + ")";
+        JOptionPane.showMessageDialog(this, mensaje, "Fin del partido", JOptionPane.INFORMATION_MESSAGE);
         ventana.mostrar(DOPOSoccerGUI.MENU);
     }
 
     private void cambiarPausa() {
-         if (juego.estaPausado()){
+        if (juego.estaPausado()) {
             juego.reanudar();
-         } else{
+        } else {
             juego.pausar();
-         }
+        }
     }
 
-
-    private void confirmarTerminar(){
+    private void confirmarTerminar() {
         boolean estabaPausado = juego.estaPausado();
         juego.pausar();
         soltarTodo();
-        String[] opciones = {"Sí", "No"};
-        int respuestas = JOptionPane.showOptionDialog(this, "¿Terminar el partido?", "Terminar", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[1]);
-        if (respuestas == 0){
+        String[] opciones = { "Sí", "No" };
+        int respuestas = JOptionPane.showOptionDialog(this, "¿Terminar el partido?", "Terminar",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[1]);
+        if (respuestas == 0) {
             juego.terminar();
-        } else if (!estabaPausado){
+        } else if (!estabaPausado) {
             juego.reanudar();
         }
     }
 
-    private void guardar(){
+    private void guardar() {
         boolean estabaPausado = juego.estaPausado();
         juego.pausar();
         soltarTodo();
         JFileChooser selector = new JFileChooser();
-        if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION){
-                try {
-                    juego.guardar(selector.getSelectedFile());
-                } catch (DOPOSoccerException e) {
-                    JOptionPane.showMessageDialog(this, e.getMessage(), "Guardar partida",JOptionPane.ERROR_MESSAGE);
-                    Log.record(e);
-                }
+        if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                juego.guardar(selector.getSelectedFile());
+            } catch (DOPOSoccerException e) {
+                JOptionPane.showMessageDialog(this, e.getMessage(), "Guardar partida", JOptionPane.ERROR_MESSAGE);
+                Log.record(e);
+            }
         }
-        if (!estabaPausado){
+        if (!estabaPausado) {
             juego.reanudar();
         }
         requestFocusInWindow();
@@ -163,19 +165,17 @@ public class PanelJuego extends JPanel {
         g2.dispose();
     }
 
-    private class ControlTeclado extends KeyAdapter {
+    private final class ControlTeclado extends KeyAdapter {
         @Override
         public void keyPressed(KeyEvent e) {
             int tecla = e.getKeyCode();
-            if (tecla == Controles.PAUSA){
+            if (tecla == Controles.PAUSA) {
                 cambiarPausa();
-            } else if (tecla == Controles.TERMINAR){
+            } else if (tecla == Controles.TERMINAR) {
                 confirmarTerminar();
-            } 
-            else if (tecla == Controles.GUARDAR && juego.estaPausado()) {
+            } else if (tecla == Controles.GUARDAR && juego.estaPausado()) {
                 guardar();
-            }
-            else{
+            } else {
                 for (Controles control : controles) {
                     control.presionar(tecla, juego);
                 }
@@ -187,6 +187,6 @@ public class PanelJuego extends JPanel {
             for (Controles control : controles) {
                 control.soltar(e.getKeyCode(), juego);
             }
-            }
         }
-}
+    }
+}

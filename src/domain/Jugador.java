@@ -25,9 +25,16 @@ public class Jugador implements Serializable {
     private Personaje personaje;
     private Efecto efecto;
     private double vida;
-    private double tiempoAturdido, x, y, vy, tiempoPatada;
-    private boolean enSuelo, patadaPendiente, conAura;
-    private int goles, puntos;
+    private double tiempoAturdido;
+    private double x;
+    private double y;
+    private double vy;
+    private double tiempoPatada;
+    private boolean enSuelo;
+    private boolean patadaPendiente;
+    private boolean conAura;
+    private int goles;
+    private int puntos;
     private transient int direccion;
 
     /**
@@ -79,13 +86,11 @@ public class Jugador implements Serializable {
     public void recibirDano(double dano) {
         if (estaAturdido()) {
             return;
-        } else {
-            vida = Math.max(vida - dano, 0);
-            if (vida == 0) {
-                tiempoAturdido = DURACION_ATURDIMIENTO;
-            }
         }
-
+        vida = Math.max(vida - dano, 0);
+        if (vida == 0) {
+            tiempoAturdido = DURACION_ATURDIMIENTO;
+        }
     }
 
     /**

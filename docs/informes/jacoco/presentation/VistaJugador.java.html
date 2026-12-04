@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VistaJugador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">VistaJugador.java</span></div><h1>VistaJugador.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RadialGradientPaint;
+import java.util.Map;
+import java.util.Set;
+
+import domain.DOPOSoccer;
+
+/**
+ * Dibuja a un jugador con su aura cuando tiene el poder activado, acostado si está aturdido o
+ * inconsciente, y con el adorno de su efecto.
+ */
+public class VistaJugador implements Vista {
+    private static final double ESCALA = 1.3;
+<span class="nc" id="L19">    private static final Font LETRA_ZZZ = Fuentes.juego(26f);</span>
+<span class="nc" id="L20">    private static final Font LETRA_DUDA = Fuentes.juego(40f);</span>
+<span class="nc" id="L21">    private static final Set&lt;String&gt; EFECTOS_QUE_DUERMEN = Set.of(&quot;Inconsciente&quot;);</span>
+<span class="nc" id="L22">    private static final Map&lt;String, AdornoEfecto&gt; ADORNOS = Map.of(</span>
+        &quot;Electrocutado&quot;, VistaJugador::chispas,
+        &quot;Confusión&quot;, VistaJugador::duda,
+        &quot;Empuje&quot;, VistaJugador::rafagas);
+    private int lado;
+
+    /**
+     * Crea el dibujo del jugador.
+     *
+     * @param lado el lado del jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+<span class="nc" id="L33">    public VistaJugador(int lado) {</span>
+<span class="nc" id="L34">        this.lado = lado;</span>
+<span class="nc" id="L35">    }</span>
+
+    @Override
+    public void dibujar(Graphics2D g2, DOPOSoccer juego) {
+<span class="nc" id="L39">        String personaje = juego.getPersonaje(lado);</span>
+<span class="nc" id="L40">        int x = (int) juego.getXJugador(lado);</span>
+<span class="nc" id="L41">        int y = (int) juego.getYJugador(lado);</span>
+<span class="nc" id="L42">        int ancho = (int) juego.getAnchoJugador(lado);</span>
+<span class="nc" id="L43">        int alto = (int) juego.getAltoJugador(lado);</span>
+<span class="nc" id="L44">        int pies = y + alto;</span>
+<span class="nc" id="L45">        int centro = x + ancho / 2;</span>
+<span class="nc" id="L46">        double tiempo = System.nanoTime() / 1_000_000_000.0;</span>
+
+<span class="nc" id="L48">        g2.setColor(new Color(0, 0, 0, 70));</span>
+<span class="nc" id="L49">        g2.fillOval(centro - ancho / 2, (int) juego.getSuelo() - 6, ancho, 12);</span>
+
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (juego.tieneAura(lado)) {</span>
+<span class="nc" id="L52">            aura(g2, Apariencia.aura(personaje), centro, y + alto / 2, alto, tiempo);</span>
+        }
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        boolean mirandoDerecha = lado == DOPOSoccer.IZQUIERDO;</span>
+<span class="nc" id="L55">        String efecto = juego.getEfecto(lado);</span>
+<span class="nc bnc" id="L56" title="All 4 branches missed.">        if (juego.estaAturdido(lado) || EFECTOS_QUE_DUERMEN.contains(efecto)) {</span>
+<span class="nc" id="L57">            dormido(g2, personaje, centro, pies, alto, mirandoDerecha, tiempo);</span>
+        } else {
+<span class="nc" id="L59">            FiguraPersonaje.dibujar(g2, personaje, centro, pies, (int) (alto * ESCALA), mirandoDerecha, juego.estaPateando(lado));</span>
+        }
+<span class="nc" id="L61">        AdornoEfecto adorno = ADORNOS.get(efecto);</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (adorno != null) {</span>
+<span class="nc" id="L63">            adorno.dibujar(g2, centro, y, ancho, alto, tiempo);</span>
+        }
+<span class="nc" id="L65">    }</span>
+
+    /** Un resplandor que late alrededor del personaje, del color de su poder. */
+    private void aura(Graphics2D g2, Color color, int centro, int medio, int alto, double tiempo) {
+<span class="nc" id="L69">        float radio = (float) (alto * (0.95 + 0.08 * Math.sin(tiempo * 8)));</span>
+<span class="nc" id="L70">        Color fuerte = new Color(color.getRed(), color.getGreen(), color.getBlue(), 170);</span>
+<span class="nc" id="L71">        Color nada = new Color(color.getRed(), color.getGreen(), color.getBlue(), 0);</span>
+<span class="nc" id="L72">        Graphics2D brillo = (Graphics2D) g2.create();</span>
+<span class="nc" id="L73">        brillo.setPaint(new RadialGradientPaint(centro, medio, radio, new float[] {0.35f, 1f}, new Color[] {fuerte, nada}));</span>
+<span class="nc" id="L74">        brillo.fillOval((int) (centro - radio), (int) (medio - radio), (int) (radio * 2), (int) (radio * 2));</span>
+<span class="nc" id="L75">        brillo.setColor(fuerte);</span>
+<span class="nc" id="L76">        brillo.setStroke(new BasicStroke(3));</span>
+<span class="nc" id="L77">        int anillo = (int) (radio * 0.7);</span>
+<span class="nc" id="L78">        brillo.drawOval(centro - anillo, medio - anillo, anillo * 2, anillo * 2);</span>
+<span class="nc" id="L79">        brillo.dispose();</span>
+<span class="nc" id="L80">    }</span>
+
+    /** Acostado de espaldas sobre el suelo, con las Z del sueño subiendo. */
+    private void dormido(Graphics2D g2, String personaje, int centro, int pies, int alto, boolean mirandoDerecha, double tiempo) {
+<span class="nc" id="L84">        int altoFigura = (int) (alto * ESCALA);</span>
+<span class="nc" id="L85">        int grosor = (int) (altoFigura * 0.42);</span>
+<span class="nc" id="L86">        Graphics2D acostado = (Graphics2D) g2.create();</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        acostado.rotate(mirandoDerecha ? -Math.PI / 2 : Math.PI / 2, centro, pies - grosor);</span>
+<span class="nc" id="L88">        FiguraPersonaje.dibujar(acostado, personaje, centro, pies - grosor + altoFigura / 2, altoFigura, mirandoDerecha, false);</span>
+<span class="nc" id="L89">        acostado.dispose();</span>
+
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        int cabeza = centro + (mirandoDerecha ? -altoFigura / 3 : altoFigura / 3);</span>
+<span class="nc" id="L92">        g2.setFont(LETRA_ZZZ);</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        for (int i = 0; i &lt; 3; i++) {</span>
+<span class="nc" id="L94">            double fase = (tiempo * 0.8 + i / 3.0) % 1.0;</span>
+<span class="nc" id="L95">            int alfa = (int) (255 * (1 - fase));</span>
+<span class="nc" id="L96">            g2.setColor(new Color(255, 255, 255, alfa));</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">            int zx = cabeza + (int) (fase * 30) * (mirandoDerecha ? -1 : 1);</span>
+<span class="nc" id="L98">            int zy = pies - grosor * 2 - (int) (fase * 60);</span>
+<span class="nc" id="L99">            g2.drawString(&quot;Z&quot;, zx, zy);</span>
+        }
+<span class="nc" id="L101">    }</span>
+
+    /** Electrocutado: rayos amarillos que saltan alrededor del cuerpo. */
+    private static void chispas(Graphics2D g2, int centro, int arriba, int ancho, int alto, double tiempo) {
+<span class="nc" id="L105">        Graphics2D rayo = (Graphics2D) g2.create();</span>
+<span class="nc" id="L106">        rayo.setColor(new Color(255, 235, 80));</span>
+<span class="nc" id="L107">        rayo.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));</span>
+<span class="nc" id="L108">        int cuadro = (int) (tiempo * 12);</span>
+<span class="nc" id="L109">        int medio = arriba + alto - (int) (alto * ESCALA / 2);</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">        for (int i = 0; i &lt; 5; i++) {</span>
+<span class="nc" id="L111">            double angulo = (cuadro * 1.7 + i * Math.PI * 2 / 5) % (Math.PI * 2);</span>
+<span class="nc" id="L112">            int x0 = centro + (int) (Math.cos(angulo) * ancho * 0.9);</span>
+<span class="nc" id="L113">            int y0 = medio + (int) (Math.sin(angulo) * alto * 0.55) - 14;</span>
+<span class="nc" id="L114">            int[] xs = {x0, x0 + 8, x0 - 4, x0 + 6};</span>
+<span class="nc" id="L115">            int[] ys = {y0, y0 + 10, y0 + 16, y0 + 28};</span>
+<span class="nc" id="L116">            rayo.drawPolyline(xs, ys, xs.length);</span>
+        }
+<span class="nc" id="L118">        rayo.dispose();</span>
+<span class="nc" id="L119">    }</span>
+
+    /** Confusión: un signo de pregunta que se balancea sobre la cabeza. */
+    private static void duda(Graphics2D g2, int centro, int arriba, int ancho, int alto, double tiempo) {
+<span class="nc" id="L123">        g2.setFont(LETRA_DUDA);</span>
+<span class="nc" id="L124">        int balanceo = (int) (Math.sin(tiempo * 6) * 6);</span>
+<span class="nc" id="L125">        int x = centro - g2.getFontMetrics().stringWidth(&quot;?&quot;) / 2 + balanceo;</span>
+<span class="nc" id="L126">        int y = arriba + alto - (int) (alto * ESCALA) - 12;</span>
+<span class="nc" id="L127">        g2.setColor(Estilo.CONTORNO);</span>
+<span class="nc" id="L128">        g2.drawString(&quot;?&quot;, x + 3, y + 3);</span>
+<span class="nc" id="L129">        g2.setColor(new Color(195, 120, 255));</span>
+<span class="nc" id="L130">        g2.drawString(&quot;?&quot;, x, y);</span>
+<span class="nc" id="L131">    }</span>
+
+    /** Empuje: líneas de viento que muestran que va volando sin control. */
+    private static void rafagas(Graphics2D g2, int centro, int arriba, int ancho, int alto, double tiempo) {
+<span class="nc" id="L135">        Graphics2D viento = (Graphics2D) g2.create();</span>
+<span class="nc" id="L136">        viento.setColor(new Color(150, 200, 255, 200));</span>
+<span class="nc" id="L137">        viento.setStroke(new BasicStroke(4, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));</span>
+<span class="nc" id="L138">        int corrimiento = (int) (tiempo * 200) % 30;</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">        for (int i = 0; i &lt; 3; i++) {</span>
+<span class="nc" id="L140">            int y = arriba + alto / 4 + i * alto / 4;</span>
+<span class="nc" id="L141">            int largo = 30 + i * 8;</span>
+<span class="nc" id="L142">            viento.drawLine(centro - ancho - corrimiento, y, centro - ancho - corrimiento + largo, y);</span>
+<span class="nc" id="L143">            viento.drawLine(centro + ancho + corrimiento - largo, y, centro + ancho + corrimiento, y);</span>
+        }
+<span class="nc" id="L145">        viento.dispose();</span>
+<span class="nc" id="L146">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

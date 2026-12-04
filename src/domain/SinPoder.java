@@ -11,6 +11,7 @@ public class SinPoder implements Poder {
     /** No hace nada: no tiene tiempo que descontar. */
     @Override
     public void actualizar(double segundos) {
+        // objeto nulo: no tiene tiempo que descontar
     }
 
     /**
@@ -57,6 +58,7 @@ public class SinPoder implements Poder {
     /** No le hace nada al jugador. */
     @Override
     public void golpear(Jugador afectado, Partido partido) {
+        // objeto nulo: sin poder no hay daño ni efecto.
     }
 
     /**

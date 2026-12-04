@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VistaBalon.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">VistaBalon.java</span></div><h1>VistaBalon.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Polygon;
+
+import domain.DOPOSoccer;
+
+/**
+ * Dibuja el balón. Si lleva un tiro de poder le deja una estela del color del personaje, y si hay
+ * confusión también dibuja los balones falsos.
+ */
+<span class="nc" id="L14">public class VistaBalon implements Vista {</span>
+    private static final int TRAMOS_ESTELA = 6;
+    private static final double SEGUNDOS_POR_TRAMO = 0.012;
+
+    @Override
+    public void dibujar(Graphics2D g2, DOPOSoccer juego) {
+<span class="nc" id="L20">        int r = (int) juego.getRadioBalon();</span>
+<span class="nc" id="L21">        int suelo = (int) juego.getSuelo();</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (int i = 0; i &lt; juego.getCantidadBalonesFalsos(); i++) {</span>
+<span class="nc" id="L23">            balon(g2, (int) juego.getXBalonFalso(i), (int) juego.getYBalonFalso(i), r, suelo);</span>
+        }
+<span class="nc" id="L25">        int cx = (int) juego.getXBalon();</span>
+<span class="nc" id="L26">        int cy = (int) juego.getYBalon();</span>
+<span class="nc bnc" id="L27" title="All 2 branches missed.">        if (juego.balonTienePoder()) {</span>
+<span class="nc" id="L28">            estela(g2, juego, Apariencia.aura(juego.getPersonajeDelPoder()), cx, cy, r);</span>
+        }
+<span class="nc" id="L30">        balon(g2, cx, cy, r, suelo);</span>
+<span class="nc" id="L31">    }</span>
+
+    /** Círculos que se desvanecen detrás del balón, en sentido contrario a su movimiento. */
+    private void estela(Graphics2D g2, DOPOSoccer juego, Color color, int cx, int cy, int r) {
+<span class="nc" id="L35">        double vx = juego.getVxBalon();</span>
+<span class="nc" id="L36">        double vy = juego.getVyBalon();</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        for (int i = TRAMOS_ESTELA; i &gt;= 1; i--) {</span>
+<span class="nc" id="L38">            int x = (int) (cx - vx * SEGUNDOS_POR_TRAMO * i);</span>
+<span class="nc" id="L39">            int y = (int) (cy - vy * SEGUNDOS_POR_TRAMO * i);</span>
+<span class="nc" id="L40">            int radio = (int) (r * (1.3 - 0.12 * i));</span>
+<span class="nc" id="L41">            int alfa = 200 - i * 28;</span>
+<span class="nc" id="L42">            g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), alfa));</span>
+<span class="nc" id="L43">            g2.fillOval(x - radio, y - radio, radio * 2, radio * 2);</span>
+        }
+<span class="nc" id="L45">        int brillo = (int) (r * 1.5);</span>
+<span class="nc" id="L46">        g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), 110));</span>
+<span class="nc" id="L47">        g2.fillOval(cx - brillo, cy - brillo, brillo * 2, brillo * 2);</span>
+<span class="nc" id="L48">    }</span>
+
+    private void balon(Graphics2D g2, int cx, int cy, int r, int suelo) {
+<span class="nc" id="L51">        g2.setColor(new Color(0, 0, 0, 70));</span>
+<span class="nc" id="L52">        g2.fillOval(cx - r, suelo - 5, r * 2, 10);</span>
+
+<span class="nc" id="L54">        g2.setColor(Color.WHITE);</span>
+<span class="nc" id="L55">        g2.fillOval(cx - r, cy - r, r * 2, r * 2);</span>
+<span class="nc" id="L56">        Polygon pentagono = new Polygon();</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        for (int i = 0; i &lt; 5; i++) {</span>
+<span class="nc" id="L58">            double angulo = -Math.PI / 2 + i * 2 * Math.PI / 5;</span>
+<span class="nc" id="L59">            pentagono.addPoint(cx + (int) (r * 0.42 * Math.cos(angulo)), cy + (int) (r * 0.42 * Math.sin(angulo)));</span>
+        }
+<span class="nc" id="L61">        g2.setColor(Estilo.CONTORNO);</span>
+<span class="nc" id="L62">        g2.fillPolygon(pentagono);</span>
+<span class="nc" id="L63">        g2.setStroke(new BasicStroke(3));</span>
+<span class="nc" id="L64">        g2.drawOval(cx - r, cy - r, r * 2, r * 2);</span>
+<span class="nc" id="L65">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

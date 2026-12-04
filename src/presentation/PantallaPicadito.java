@@ -8,6 +8,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -42,7 +43,6 @@ public class PantallaPicadito extends PanelConFondo {
     private Selector<String> tipo;
     private Selector<Cantidad> cantidad;
     private Selector<Resolucion> resolucion;
-    private BotonJuego aLaCancha;
     private JLabel aviso;
 
     /**
@@ -106,7 +106,7 @@ public class PantallaPicadito extends PanelConFondo {
         aviso.setForeground(new Color(255, 140, 140));
         reglas.add(aviso, c);
 
-        aLaCancha = new BotonJuego("¡A la cancha!", Estilo.AMARILLO);
+        BotonJuego aLaCancha = new BotonJuego("¡A la cancha!", Estilo.AMARILLO);
         aLaCancha.setPreferredSize(new Dimension(240, 50));
         aLaCancha.addActionListener(e -> jugar());
         c.fill = GridBagConstraints.NONE;
@@ -122,7 +122,7 @@ public class PantallaPicadito extends PanelConFondo {
     }
 
     private JLabel agregar(JPanel panel, GridBagConstraints c, String nombre, Selector<?> selector) {
-        JLabel etiqueta = new JLabel(nombre.toUpperCase(), SwingConstants.CENTER);
+        JLabel etiqueta = new JLabel(nombre.toUpperCase(Locale.ROOT), SwingConstants.CENTER);
         etiqueta.setFont(Estilo.NORMAL.deriveFont(12f));
         etiqueta.setForeground(Estilo.CIAN);
         panel.add(etiqueta, c);
@@ -141,7 +141,7 @@ public class PantallaPicadito extends PanelConFondo {
     }
 
     private boolean esContraMaquina() {
-        return modalidad.getValor().equals(JUGADOR_VS_MAQUINA);
+        return JUGADOR_VS_MAQUINA.equals(modalidad.getValor());
     }
 
     private void seleccionarCantidadInicial() {

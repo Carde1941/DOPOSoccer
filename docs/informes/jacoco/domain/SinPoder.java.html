@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SinPoder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">SinPoder.java</span></div><h1>SinPoder.java</h1><pre class="source lang-java linenums">package domain;
+
+/**
+ * El balón sin tiro de poder. Hace de poder vacío: no es de nadie, no golpea,
+ * no cambia la gravedad y
+ * nunca se acaba. Es el objeto nulo de {@link Poder}.
+ */
+<span class="fc" id="L8">public class SinPoder implements Poder {</span>
+    private static final long serialVersionUID = 1L;
+
+    /** No hace nada: no tiene tiempo que descontar. */
+    @Override
+    public void actualizar(double segundos) {
+        // objeto nulo: no tiene tiempo que descontar
+<span class="fc" id="L15">    }</span>
+
+    /**
+     * Nunca termina, porque no hay nada que se acabe.
+     *
+     * @return false
+     */
+    @Override
+    public boolean haTerminado() {
+<span class="fc" id="L24">        return false;</span>
+    }
+
+    /**
+     * No es de nadie.
+     *
+     * @param jugador el jugador
+     * @return false
+     */
+    @Override
+    public boolean esDe(Jugador jugador) {
+<span class="fc" id="L35">        return false;</span>
+    }
+
+    /**
+     * No es un poder de verdad.
+     *
+     * @return false
+     */
+    @Override
+    public boolean estaActivo() {
+<span class="fc" id="L45">        return false;</span>
+    }
+
+    /**
+     * El balón cae normal.
+     *
+     * @return 1
+     */
+    @Override
+    public double getFactorGravedad() {
+<span class="fc" id="L55">        return 1;</span>
+    }
+
+    /** No le hace nada al jugador. */
+    @Override
+    public void golpear(Jugador afectado, Partido partido) {
+        // objeto nulo: sin poder no hay daño ni efecto.
+<span class="fc" id="L62">    }</span>
+
+    /**
+     * No lo lanzó nadie.
+     *
+     * @return una cadena vacía
+     */
+    @Override
+    public String getNombreLanzador() {
+<span class="nc" id="L71">        return &quot;&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

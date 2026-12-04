@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TarjetaJugador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">TarjetaJugador.java</span></div><h1>TarjetaJugador.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.util.List;
+
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+
+import domain.DOPOSoccer;
+import domain.DOPOSoccerException;
+
+/**
+ * La columna de un jugador en &quot;Arma el picadito&quot;: su nombre, la imagen del personaje, el selector, su
+ * poder y el botón de mejoras.
+ */
+public class TarjetaJugador extends PanelNeon {
+    private DOPOSoccer juego;
+    private Selector&lt;String&gt; personaje;
+    private Figura figura;
+    private JLabel poder;
+
+    /**
+     * Crea la tarjeta.
+     *
+     * @param titulo el nombre del jugador, por ejemplo &quot;Jugador 1&quot;
+     * @param inicial la posición en la lista del personaje que sale escogido al principio
+     * @param color el color del jugador en la pantalla
+     * @param mirandoDerecha true si el personaje mira hacia la derecha
+     * @param ventana la ventana principal del juego
+     * @param lado el lado del jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     */
+    public TarjetaJugador(String titulo, int inicial, Color color, boolean mirandoDerecha, DOPOSoccerGUI ventana, int lado) {
+<span class="nc" id="L43">        super(color);</span>
+<span class="nc" id="L44">        juego = ventana.getJuego();</span>
+<span class="nc" id="L45">        setLayout(new GridBagLayout());</span>
+<span class="nc" id="L46">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L47">        c.gridx = 0;</span>
+<span class="nc" id="L48">        c.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L49">        c.insets = new Insets(3, 0, 3, 0);</span>
+
+<span class="nc" id="L51">        add(etiqueta(titulo, Estilo.BOTON, Estilo.TEXTO), c);</span>
+<span class="nc" id="L52">        figura = new Figura(mirandoDerecha);</span>
+<span class="nc" id="L53">        add(figura, c);</span>
+
+<span class="nc" id="L55">        List&lt;String&gt; personajes = juego.getPersonajes();</span>
+<span class="nc" id="L56">        personaje = new Selector&lt;&gt;(personajes);</span>
+<span class="nc" id="L57">        personaje.seleccionar(personajes.get(inicial % personajes.size()));</span>
+<span class="nc" id="L58">        personaje.alCambiar(this::mostrarPersonaje);</span>
+<span class="nc" id="L59">        add(personaje, c);</span>
+
+<span class="nc" id="L61">        poder = etiqueta(&quot;&quot;, Estilo.NORMAL, Estilo.CIAN);</span>
+<span class="nc" id="L62">        add(poder, c);</span>
+
+<span class="nc" id="L64">        BotonJuego info = new BotonJuego(&quot;Info del poder&quot;, Estilo.AMARILLO);</span>
+<span class="nc" id="L65">        info.setFont(Estilo.BOTON.deriveFont(13f));</span>
+<span class="nc" id="L66">        info.setPreferredSize(new Dimension(170, 34));</span>
+<span class="nc" id="L67">        info.addActionListener(e -&gt; mostrarPoder(color));</span>
+<span class="nc" id="L68">        c.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L69">        add(info, c);</span>
+
+<span class="nc" id="L71">        BotonJuego mejoras = new BotonJuego(&quot;Mejorar estadísticas&quot;, color);</span>
+<span class="nc" id="L72">        mejoras.setFont(Estilo.BOTON.deriveFont(13f));</span>
+<span class="nc" id="L73">        mejoras.setPreferredSize(new Dimension(220, 34));</span>
+<span class="nc" id="L74">        mejoras.addActionListener(e -&gt; new DialogoMejoras(this, ventana, lado, titulo, color).setVisible(true));</span>
+<span class="nc" id="L75">        add(mejoras, c);</span>
+
+<span class="nc" id="L77">        mostrarPersonaje();</span>
+<span class="nc" id="L78">    }</span>
+
+    /**
+     * El personaje escogido.
+     *
+     * @return el nombre del personaje
+     */
+    public String getPersonaje() {
+<span class="nc" id="L86">        return personaje.getValor();</span>
+    }
+
+    private void mostrarPersonaje() {
+        try {
+<span class="nc" id="L91">            poder.setText(&quot;Poder: &quot; + juego.getNombrePoder(getPersonaje()));</span>
+<span class="nc" id="L92">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L93">            Log.record(e);</span>
+<span class="nc" id="L94">        }</span>
+<span class="nc" id="L95">        figura.repaint();</span>
+<span class="nc" id="L96">    }</span>
+
+    private void mostrarPoder(Color color) {
+        try {
+<span class="nc" id="L100">            new DialogoPoder(this, juego, getPersonaje(), color).setVisible(true);</span>
+<span class="nc" id="L101">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L102">            Log.record(e);</span>
+<span class="nc" id="L103">        }</span>
+<span class="nc" id="L104">    }</span>
+
+    private static JLabel etiqueta(String texto, Font fuente, Color color) {
+<span class="nc" id="L107">        JLabel l = new JLabel(texto, SwingConstants.CENTER);</span>
+<span class="nc" id="L108">        l.setFont(fuente);</span>
+<span class="nc" id="L109">        l.setForeground(color);</span>
+<span class="nc" id="L110">        return l;</span>
+    }
+
+    /**
+     * Dibuja al personaje elegido de cuerpo completo, centrado y sin deformarlo.
+     * Las imágenes miran a la izquierda; el jugador 1 se dibuja en espejo para que mire al centro.
+     */
+    private class Figura extends JComponent {
+        private boolean mirandoDerecha;
+
+<span class="nc" id="L120">        Figura(boolean mirandoDerecha) {</span>
+<span class="nc" id="L121">            this.mirandoDerecha = mirandoDerecha;</span>
+<span class="nc" id="L122">            setPreferredSize(new Dimension(160, 170));</span>
+<span class="nc" id="L123">        }</span>
+
+        @Override
+        protected void paintComponent(Graphics g) {
+<span class="nc" id="L127">            BufferedImage imagen = Apariencia.cuerpo(getPersonaje());</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">            if (imagen == null) {</span>
+<span class="nc" id="L129">                return;</span>
+            }
+<span class="nc" id="L131">            Graphics2D g2 = (Graphics2D) g.create();</span>
+<span class="nc" id="L132">            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);</span>
+<span class="nc" id="L133">            int alto = getHeight();</span>
+<span class="nc" id="L134">            int ancho = alto * imagen.getWidth() / imagen.getHeight();</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">            int sentido = mirandoDerecha ? -1 : 1;</span>
+<span class="nc" id="L136">            int izquierda = getWidth() / 2 - sentido * ancho / 2;</span>
+<span class="nc" id="L137">            g2.drawImage(imagen, izquierda, 0, sentido * ancho, alto, null);</span>
+<span class="nc" id="L138">            g2.dispose();</span>
+<span class="nc" id="L139">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BarraPoder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">BarraPoder.java</span></div><h1>BarraPoder.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.*;
+
+/**
+ * La barra que se va llenando con el tiempo. Cuando está llena, el jugador
+ * puede activar su poder.
+ */
+public class BarraPoder implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private static final double TIEMPO_CARGA = 10;
+    private static final double BONO_POR_GOL = TIEMPO_CARGA / 4;
+    private double segundosCargados;
+
+    /** Crea la barra vacía. */
+<span class="fc" id="L16">    public BarraPoder() {</span>
+<span class="fc" id="L17">        this.segundosCargados = 0;</span>
+<span class="fc" id="L18">    }</span>
+
+    /**
+     * Llena la barra según el tiempo que pasó, sin pasarse del tope.
+     *
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     */
+    public void actualizar(double segundos) {
+<span class="fc" id="L26">        segundosCargados = Math.min(segundosCargados + segundos, TIEMPO_CARGA);</span>
+<span class="fc" id="L27">    }</span>
+
+    /**
+     * Le da un empujón a la barra. Se llama cuando al jugador le meten un gol, como
+     * ayuda para el que
+     * va perdiendo.
+     */
+    public void recibirGol() {
+<span class="fc" id="L35">        segundosCargados = Math.min(segundosCargados + BONO_POR_GOL, TIEMPO_CARGA);</span>
+<span class="fc" id="L36">    }</span>
+
+    /**
+     * Dice si la barra ya está llena.
+     *
+     * @return true si ya se puede activar el poder
+     */
+    public boolean estaLlena() {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        return segundosCargados &gt;= TIEMPO_CARGA;</span>
+    }
+
+    /** Deja la barra en cero. Pasa cuando el jugador activa el poder. */
+    public void vaciar() {
+<span class="fc" id="L49">        segundosCargados = 0;</span>
+<span class="fc" id="L50">    }</span>
+
+    /**
+     * Qué tan llena está la barra.
+     *
+     * @return un número de 0 (vacía) a 1 (llena)
+     */
+    public double getProgreso() {
+<span class="fc" id="L58">        return segundosCargados / TIEMPO_CARGA;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

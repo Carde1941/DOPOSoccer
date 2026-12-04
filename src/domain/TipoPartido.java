@@ -16,7 +16,7 @@ public abstract class TipoPartido implements Serializable {
      */
     public void actualizar(double segundos) {
         // por defecto el tiempo no afecta el partido
-    };
+    }
 
     /**
      * Avisa que alguien metió un gol, después de sumarlo y de poner el balón para
@@ -29,6 +29,7 @@ public abstract class TipoPartido implements Serializable {
      * @param anotador el jugador que metió el gol
      */
     public void alAnotarGol(Partido partido, Jugador anotador) {
+        // gancho: por defecto un gol no cambia nada más
     }
 
     /**

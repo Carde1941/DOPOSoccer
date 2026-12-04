@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Perfil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Perfil.java</span></div><h1>Perfil.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.Serializable;
+
+/**
+ * Lo que un jugador conserva de un partido a otro: sus puntos y sus
+ * estadísticas. Con los puntos
+ * compra mejoras.
+ */
+<span class="fc" id="L10">public class Perfil implements Serializable {</span>
+    private static final long serialVersionUID = 1L;
+    private static final int PRECIO_BASE = 500;
+<span class="fc" id="L13">    private final Estadisticas estadisticas = new Estadisticas();</span>
+    private int puntos;
+
+    /**
+     * Sus estadísticas.
+     *
+     * @return las estadísticas
+     */
+    public Estadisticas getEstadisticas() {
+<span class="fc" id="L22">        return estadisticas;</span>
+    }
+
+    /**
+     * Los puntos que tiene para gastar.
+     *
+     * @return los puntos
+     */
+    public int getPuntos() {
+<span class="fc" id="L31">        return puntos;</span>
+    }
+
+    /**
+     * Le suma puntos.
+     *
+     * @param cantidad cuántos puntos
+     */
+    public void sumarPuntos(int cantidad) {
+<span class="fc" id="L40">        puntos += cantidad;</span>
+<span class="fc" id="L41">    }</span>
+
+    /**
+     * Cuánto cuesta subir una estadística un nivel. El precio se duplica en cada
+     * nivel: 500, 1000,
+     * 2000...
+     *
+     * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
+     * @return el precio en puntos
+     * @throws DOPOSoccerException si la estadística no existe
+     */
+    public int precioMejora(String estadistica) throws DOPOSoccerException {
+<span class="fc" id="L53">        return PRECIO_BASE * (int) Math.pow(2, estadisticas.getNivel(estadistica) - 1);</span>
+    }
+
+    /**
+     * Sube una estadística un nivel y descuenta los puntos.
+     *
+     * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
+     * @throws DOPOSoccerException si la estadística no existe, ya está en 10 o no
+     *                             alcanzan los puntos
+     */
+    public void mejorar(String estadistica) throws DOPOSoccerException {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (estadisticas.estaAlMaximo(estadistica)) {</span>
+<span class="fc" id="L65">            throw new DOPOSoccerException(DOPOSoccerException.ESTADISTICA_AL_MAXIMO);</span>
+        }
+<span class="fc" id="L67">        int precio = precioMejora(estadistica);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (puntos &lt; precio) {</span>
+<span class="fc" id="L69">            throw new DOPOSoccerException(DOPOSoccerException.PUNTOS_INSUFICIENTES);</span>
+        }
+<span class="fc" id="L71">        estadisticas.subir(estadistica);</span>
+<span class="fc" id="L72">        puntos -= precio;</span>
+<span class="fc" id="L73">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

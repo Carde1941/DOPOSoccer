@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PanelJuego.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">PanelJuego.java</span></div><h1>PanelJuego.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+import javax.swing.JFileChooser;
+
+import domain.DOPOSoccer;
+import domain.DOPOSoccerException;
+
+/**
+ * La pantalla del partido. Escucha el teclado, avanza el juego unas 60 veces
+ * por segundo y lo dibuja.
+ */
+public class PanelJuego extends JPanel {
+    private static final int MILISEGUNDOS_POR_CUADRO = 16;
+    private static final double MAXIMO_SEGUNDOS_POR_CUADRO = 0.05;
+    private static final double PASO_FISICA = 0.01;
+
+    private DOPOSoccerGUI ventana;
+    private DOPOSoccer juego;
+<span class="nc" id="L31">    private List&lt;Controles&gt; controles = new ArrayList&lt;&gt;();</span>
+    private Timer reloj;
+    private long ultimoInstante;
+    private Vista escena;
+
+    /**
+     * Crea la pantalla del partido.
+     *
+     * @param ventana       la ventana principal del juego
+     * @param juego         el juego; la pantalla le pide a él toda la información
+     * @param configuracion lo que se escogió en la pantalla de configuración
+     */
+<span class="nc" id="L43">    public PanelJuego(DOPOSoccerGUI ventana, DOPOSoccer juego, ConfiguracionPartido configuracion) {</span>
+<span class="nc" id="L44">        this.ventana = ventana;</span>
+<span class="nc" id="L45">        this.juego = juego;</span>
+<span class="nc" id="L46">        setPreferredSize(new Dimension(configuracion.getAncho(), configuracion.getAlto()));</span>
+<span class="nc" id="L47">        escena = new VistaCompuesta()</span>
+<span class="nc" id="L48">                .agregar(new VistaCancha())</span>
+<span class="nc" id="L49">                .agregar(new VistaJugador(DOPOSoccer.IZQUIERDO))</span>
+<span class="nc" id="L50">                .agregar(new VistaJugador(DOPOSoccer.DERECHO))</span>
+<span class="nc" id="L51">                .agregar(new VistaBalon())</span>
+<span class="nc" id="L52">                .agregar(new VistaMarcador())</span>
+<span class="nc" id="L53">                .agregar(new VistaPausa());</span>
+<span class="nc" id="L54">        setFocusable(true);</span>
+<span class="nc" id="L55">        agregarControles(Controles.izquierdo());</span>
+<span class="nc" id="L56">        agregarControles(Controles.derecho());</span>
+
+<span class="nc" id="L58">        addKeyListener(new ControlTeclado());</span>
+<span class="nc" id="L59">        reloj = new Timer(MILISEGUNDOS_POR_CUADRO, e -&gt; ciclo());</span>
+<span class="nc" id="L60">    }</span>
+
+    private void agregarControles(Controles control) {
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (juego.usaTeclado(control.getJugador())) {</span>
+<span class="nc" id="L64">            controles.add(control);</span>
+        }
+<span class="nc" id="L66">    }</span>
+
+    private void soltarTodo() {
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        for (Controles control : controles) {</span>
+<span class="nc" id="L70">            control.soltarTodo(juego);</span>
+<span class="nc" id="L71">        }</span>
+<span class="nc" id="L72">    }</span>
+
+    /** Arranca el partido. */
+    public void iniciar() {
+<span class="nc" id="L76">        ultimoInstante = System.nanoTime();</span>
+<span class="nc" id="L77">        reloj.start();</span>
+<span class="nc" id="L78">        requestFocusInWindow();</span>
+<span class="nc" id="L79">    }</span>
+
+    private void ciclo() {
+<span class="nc" id="L82">        long ahora = System.nanoTime();</span>
+<span class="nc" id="L83">        double segundos = Math.min((ahora - ultimoInstante) / 1_000_000_000.0, MAXIMO_SEGUNDOS_POR_CUADRO);</span>
+<span class="nc" id="L84">        ultimoInstante = ahora;</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        while (segundos &gt; 0) {</span>
+<span class="nc" id="L86">            double paso = Math.min(segundos, PASO_FISICA);</span>
+<span class="nc" id="L87">            juego.actualizar(paso);</span>
+<span class="nc" id="L88">            segundos -= paso;</span>
+<span class="nc" id="L89">        }</span>
+<span class="nc" id="L90">        repaint();</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (juego.haTerminado()) {</span>
+<span class="nc" id="L92">            terminarJuego();</span>
+        }
+<span class="nc" id="L94">    }</span>
+
+    private void terminarJuego() {
+<span class="nc" id="L97">        reloj.stop();</span>
+<span class="nc" id="L98">        ventana.guardarProgreso();</span>
+<span class="nc" id="L99">        int ganador = juego.getGanador();</span>
+        String mensaje;
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (ganador == DOPOSoccer.EMPATE) {</span>
+<span class="nc" id="L102">            mensaje = &quot;Empate&quot;;</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        } else if (ganador == DOPOSoccer.IZQUIERDO) {</span>
+<span class="nc" id="L104">            mensaje = &quot;Ganó el jugador izquierdo&quot;;</span>
+        } else {
+<span class="nc" id="L106">            mensaje = &quot;Ganó el jugador derecho&quot;;</span>
+        }
+<span class="nc" id="L108">        mensaje += &quot;\nMarcador: &quot; + juego.getGoles(DOPOSoccer.IZQUIERDO) + &quot;-&quot; + juego.getGoles(DOPOSoccer.DERECHO);</span>
+<span class="nc" id="L109">        mensaje += &quot;\nPuntos jugador izquierdo: &quot; + juego.getPuntos(DOPOSoccer.IZQUIERDO)</span>
+<span class="nc" id="L110">                + &quot; (acumulados: &quot; + juego.getPuntosAcumulados(DOPOSoccer.IZQUIERDO) + &quot;)&quot;;</span>
+<span class="nc" id="L111">        mensaje += &quot;\nPuntos jugador derecho: &quot; + juego.getPuntos(DOPOSoccer.DERECHO)</span>
+<span class="nc" id="L112">                + &quot; (acumulados: &quot; + juego.getPuntosAcumulados(DOPOSoccer.DERECHO) + &quot;)&quot;;</span>
+<span class="nc" id="L113">        JOptionPane.showMessageDialog(this, mensaje, &quot;Fin del partido&quot;, JOptionPane.INFORMATION_MESSAGE);</span>
+<span class="nc" id="L114">        ventana.mostrar(DOPOSoccerGUI.MENU);</span>
+<span class="nc" id="L115">    }</span>
+
+    private void cambiarPausa() {
+<span class="nc bnc" id="L118" title="All 2 branches missed.">        if (juego.estaPausado()) {</span>
+<span class="nc" id="L119">            juego.reanudar();</span>
+        } else {
+<span class="nc" id="L121">            juego.pausar();</span>
+        }
+<span class="nc" id="L123">    }</span>
+
+    private void confirmarTerminar() {
+<span class="nc" id="L126">        boolean estabaPausado = juego.estaPausado();</span>
+<span class="nc" id="L127">        juego.pausar();</span>
+<span class="nc" id="L128">        soltarTodo();</span>
+<span class="nc" id="L129">        String[] opciones = { &quot;Sí&quot;, &quot;No&quot; };</span>
+<span class="nc" id="L130">        int respuestas = JOptionPane.showOptionDialog(this, &quot;¿Terminar el partido?&quot;, &quot;Terminar&quot;,</span>
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[1]);
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (respuestas == 0) {</span>
+<span class="nc" id="L133">            juego.terminar();</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        } else if (!estabaPausado) {</span>
+<span class="nc" id="L135">            juego.reanudar();</span>
+        }
+<span class="nc" id="L137">    }</span>
+
+    private void guardar() {
+<span class="nc" id="L140">        boolean estabaPausado = juego.estaPausado();</span>
+<span class="nc" id="L141">        juego.pausar();</span>
+<span class="nc" id="L142">        soltarTodo();</span>
+<span class="nc" id="L143">        JFileChooser selector = new JFileChooser();</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {</span>
+            try {
+<span class="nc" id="L146">                juego.guardar(selector.getSelectedFile());</span>
+<span class="nc" id="L147">            } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L148">                JOptionPane.showMessageDialog(this, e.getMessage(), &quot;Guardar partida&quot;, JOptionPane.ERROR_MESSAGE);</span>
+<span class="nc" id="L149">                Log.record(e);</span>
+<span class="nc" id="L150">            }</span>
+        }
+<span class="nc bnc" id="L152" title="All 2 branches missed.">        if (!estabaPausado) {</span>
+<span class="nc" id="L153">            juego.reanudar();</span>
+        }
+<span class="nc" id="L155">        requestFocusInWindow();</span>
+<span class="nc" id="L156">    }</span>
+
+    @Override
+    protected void paintComponent(Graphics g) {
+<span class="nc" id="L160">        super.paintComponent(g);</span>
+<span class="nc" id="L161">        Graphics2D g2 = (Graphics2D) g.create();</span>
+<span class="nc" id="L162">        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);</span>
+<span class="nc" id="L163">        g2.scale(getWidth() / juego.getAnchoCancha(), getHeight() / juego.getAltoCancha());</span>
+<span class="nc" id="L164">        escena.dibujar(g2, juego);</span>
+<span class="nc" id="L165">        g2.dispose();</span>
+<span class="nc" id="L166">    }</span>
+
+<span class="nc" id="L168">    private final class ControlTeclado extends KeyAdapter {</span>
+        @Override
+        public void keyPressed(KeyEvent e) {
+<span class="nc" id="L171">            int tecla = e.getKeyCode();</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">            if (tecla == Controles.PAUSA) {</span>
+<span class="nc" id="L173">                cambiarPausa();</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">            } else if (tecla == Controles.TERMINAR) {</span>
+<span class="nc" id="L175">                confirmarTerminar();</span>
+<span class="nc bnc" id="L176" title="All 4 branches missed.">            } else if (tecla == Controles.GUARDAR &amp;&amp; juego.estaPausado()) {</span>
+<span class="nc" id="L177">                guardar();</span>
+            } else {
+<span class="nc bnc" id="L179" title="All 2 branches missed.">                for (Controles control : controles) {</span>
+<span class="nc" id="L180">                    control.presionar(tecla, juego);</span>
+<span class="nc" id="L181">                }</span>
+            }
+<span class="nc" id="L183">        }</span>
+
+        @Override
+        public void keyReleased(KeyEvent e) {
+<span class="nc bnc" id="L187" title="All 2 branches missed.">            for (Controles control : controles) {</span>
+<span class="nc" id="L188">                control.soltar(e.getKeyCode(), juego);</span>
+<span class="nc" id="L189">            }</span>
+<span class="nc" id="L190">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
