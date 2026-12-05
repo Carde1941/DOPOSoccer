@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Selector.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">Selector.java</span></div><h1>Selector.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.util.List;
+import java.util.Locale;
+
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+
+/**
+ * Selector con flechas a los lados para pasar de una opción a otra.
+ *
+ * @param &lt;T&gt; el tipo de las opciones
+ */
+public class Selector&lt;T&gt; extends JPanel {
+    private List&lt;T&gt; opciones;
+    private int indice;
+    private JLabel valor;
+<span class="nc" id="L22">    private Runnable alCambiar = () -&gt; { };</span>
+
+    /**
+     * Crea el selector con la primera opción escogida.
+     *
+     * @param opciones las opciones
+     */
+<span class="nc" id="L29">    public Selector(List&lt;T&gt; opciones) {</span>
+<span class="nc" id="L30">        this.opciones = opciones;</span>
+<span class="nc" id="L31">        setOpaque(false);</span>
+<span class="nc" id="L32">        setLayout(new BorderLayout(6, 0));</span>
+<span class="nc" id="L33">        BotonJuego anterior = new BotonJuego(&quot;◀&quot;, Estilo.CIAN);</span>
+<span class="nc" id="L34">        BotonJuego siguiente = new BotonJuego(&quot;▶&quot;, Estilo.CIAN);</span>
+<span class="nc" id="L35">        anterior.setFont(Estilo.NORMAL);</span>
+<span class="nc" id="L36">        siguiente.setFont(Estilo.NORMAL);</span>
+<span class="nc" id="L37">        anterior.setPreferredSize(new Dimension(38, 34));</span>
+<span class="nc" id="L38">        siguiente.setPreferredSize(new Dimension(38, 34));</span>
+<span class="nc" id="L39">        anterior.addActionListener(e -&gt; mover(-1));</span>
+<span class="nc" id="L40">        siguiente.addActionListener(e -&gt; mover(1));</span>
+<span class="nc" id="L41">        valor = new JLabel(&quot;&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L42">        valor.setFont(Estilo.BOTON.deriveFont(14f));</span>
+<span class="nc" id="L43">        valor.setForeground(Estilo.TEXTO);</span>
+<span class="nc" id="L44">        add(anterior, BorderLayout.WEST);</span>
+<span class="nc" id="L45">        add(valor, BorderLayout.CENTER);</span>
+<span class="nc" id="L46">        add(siguiente, BorderLayout.EAST);</span>
+<span class="nc" id="L47">        mostrarValor();</span>
+<span class="nc" id="L48">    }</span>
+
+    /**
+     * La opción escogida.
+     *
+     * @return la opción
+     */
+    public T getValor() {
+<span class="nc" id="L56">        return opciones.get(indice);</span>
+    }
+
+    /**
+     * Escoge una opción. Si no está en la lista, no cambia nada.
+     *
+     * @param opcion la opción
+     */
+    public void seleccionar(T opcion) {
+<span class="nc" id="L65">        int posicion = opciones.indexOf(opcion);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (posicion &gt;= 0) {</span>
+<span class="nc" id="L67">            indice = posicion;</span>
+<span class="nc" id="L68">            mostrarValor();</span>
+        }
+<span class="nc" id="L70">    }</span>
+
+    /**
+     * Cambia las opciones del selector.
+     *
+     * @param nuevas las opciones nuevas
+     */
+    public void setOpciones(List&lt;T&gt; nuevas) {
+<span class="nc" id="L78">        opciones = nuevas;</span>
+<span class="nc" id="L79">        indice = Math.min(indice, opciones.size() - 1);</span>
+<span class="nc" id="L80">        mostrarValor();</span>
+<span class="nc" id="L81">    }</span>
+
+    /**
+     * Lo que hay que hacer cada vez que el usuario cambia la opción.
+     *
+     * @param accion lo que se hace
+     */
+    public void alCambiar(Runnable accion) {
+<span class="nc" id="L89">        this.alCambiar = accion;</span>
+<span class="nc" id="L90">    }</span>
+
+    private void mover(int paso) {
+<span class="nc" id="L93">        indice = (indice + paso + opciones.size()) % opciones.size();</span>
+<span class="nc" id="L94">        mostrarValor();</span>
+<span class="nc" id="L95">        alCambiar.run();</span>
+<span class="nc" id="L96">    }</span>
+
+    private void mostrarValor() {
+<span class="nc" id="L99">        valor.setText(getValor().toString().toUpperCase(Locale.ROOT));</span>
+<span class="nc" id="L100">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

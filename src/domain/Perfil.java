@@ -3,10 +3,12 @@ package domain;
 import java.io.Serializable;
 
 /**
- * Lo que un jugador conserva de un partido a otro: sus puntos y sus estadísticas. Con los puntos
+ * Lo que un jugador conserva de un partido a otro: sus puntos y sus
+ * estadísticas. Con los puntos
  * compra mejoras.
  */
 public class Perfil implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static final int PRECIO_BASE = 500;
     private final Estadisticas estadisticas = new Estadisticas();
     private int puntos;
@@ -39,7 +41,8 @@ public class Perfil implements Serializable {
     }
 
     /**
-     * Cuánto cuesta subir una estadística un nivel. El precio se duplica en cada nivel: 500, 1000,
+     * Cuánto cuesta subir una estadística un nivel. El precio se duplica en cada
+     * nivel: 500, 1000,
      * 2000...
      *
      * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
@@ -54,7 +57,8 @@ public class Perfil implements Serializable {
      * Sube una estadística un nivel y descuenta los puntos.
      *
      * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
-     * @throws DOPOSoccerException si la estadística no existe, ya está en 10 o no alcanzan los puntos
+     * @throws DOPOSoccerException si la estadística no existe, ya está en 10 o no
+     *                             alcanzan los puntos
      */
     public void mejorar(String estadistica) throws DOPOSoccerException {
         if (estadisticas.estaAlMaximo(estadistica)) {

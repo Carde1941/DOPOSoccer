@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.text.Normalizer;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * Cómo se ve cada personaje: sus imágenes y el color de su aura. Las imágenes se buscan con el nombre
@@ -72,6 +73,6 @@ public final class Apariencia {
 
     private static String archivo(String personaje) {
         String sinTildes = Normalizer.normalize(personaje, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return sinTildes.toLowerCase().replace(' ', '-') + ".png";
+        return sinTildes.toLowerCase(Locale.ROOT).replace(' ', '-') + ".png";
     }
 }

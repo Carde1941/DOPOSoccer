@@ -1,4 +1,5 @@
 package domain;
+
 import java.io.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -6,10 +7,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Los niveles de un jugador en Speed, Kick, Jump y Survival, del 1 al 10. Cada nivel le suma un 10 % a
+ * Los niveles de un jugador en Speed, Kick, Jump y Survival, del 1 al 10. Cada
+ * nivel le suma un 10 % a
  * la velocidad, la patada, el salto o la vida.
  */
-public class Estadisticas implements Serializable{
+public class Estadisticas implements Serializable {
+    private static final long serialVersionUID = 1L;
     /** Velocidad para caminar. */
     public static final String SPEED = "Speed";
     /** Fuerza de la patada y daño del poder. */
@@ -18,7 +21,7 @@ public class Estadisticas implements Serializable{
     public static final String JUMP = "Jump";
     /** Vida máxima. */
     public static final String SURVIVAL = "Survival";
-    private static final int MINIMO =  1;
+    private static final int MINIMO = 1;
     private static final int MAXIMO = 10;
     private final Map<String, Integer> niveles = new LinkedHashMap<>();
 
@@ -35,7 +38,7 @@ public class Estadisticas implements Serializable{
      *
      * @return 1.0 en nivel 1, 1.1 en nivel 2, y así
      */
-    public double multiplicadorSpeed(){
+    public double multiplicadorSpeed() {
         return multiplicador(SPEED);
     }
 
@@ -44,7 +47,7 @@ public class Estadisticas implements Serializable{
      *
      * @return 1.0 en nivel 1, 1.1 en nivel 2, y así
      */
-    public double multiplicadorJump(){
+    public double multiplicadorJump() {
         return multiplicador(JUMP);
     }
 
@@ -72,7 +75,7 @@ public class Estadisticas implements Serializable{
      * @param valor el nivel nuevo, de 1 a 10
      * @throws DOPOSoccerException si el nivel no está entre 1 y 10
      */
-    public void setSpeed(int valor)  throws DOPOSoccerException{
+    public void setSpeed(int valor) throws DOPOSoccerException {
         poner(SPEED, valor);
     }
 
@@ -111,7 +114,7 @@ public class Estadisticas implements Serializable{
      *
      * @return el nivel
      */
-    public int getSpeed(){
+    public int getSpeed() {
         return niveles.get(SPEED);
     }
 
@@ -120,7 +123,7 @@ public class Estadisticas implements Serializable{
      *
      * @return el nivel
      */
-    public int getKick(){
+    public int getKick() {
         return niveles.get(KICK);
     }
 
@@ -129,7 +132,7 @@ public class Estadisticas implements Serializable{
      *
      * @return el nivel
      */
-    public int getJump(){
+    public int getJump() {
         return niveles.get(JUMP);
     }
 
@@ -138,7 +141,7 @@ public class Estadisticas implements Serializable{
      *
      * @return el nivel
      */
-    public int getSurvival(){
+    public int getSurvival() {
         return niveles.get(SURVIVAL);
     }
 
@@ -147,7 +150,7 @@ public class Estadisticas implements Serializable{
      *
      * @return la lista de nombres
      */
-    public List<String> getNombres(){
+    public List<String> getNombres() {
         return new ArrayList<>(niveles.keySet());
     }
 
@@ -187,7 +190,7 @@ public class Estadisticas implements Serializable{
         poner(nombre, getNivel(nombre) + 1);
     }
 
-    private double multiplicador(String nombre){
+    private double multiplicador(String nombre) {
         return 1 + 0.10 * (niveles.get(nombre) - 1);
     }
 

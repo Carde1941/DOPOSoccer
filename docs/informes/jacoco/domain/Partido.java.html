@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Partido.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Partido.java</span></div><h1>Partido.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Un partido entre dos jugadores. En cada paso mueve todo, revisa los choques,
+ * las patadas y los
+ * poderes, cuenta los goles y decide si ya terminó.
+ */
+public class Partido implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private static final double ALTURA_SAQUE = 100.0;
+    private static final double ALCANCE_PIE = 60.0;
+    private static final double ALTO_PIE = 50.0;
+    private static final double VELOCIDAD_FALSOS = 700.0;
+    private Cancha cancha;
+    private Balon balon;
+<span class="fc" id="L21">    private List&lt;Balon&gt; balonesFalsos = new ArrayList&lt;&gt;();</span>
+    private double tiempoFalsos;
+    private Jugador jugadorIzquierdo;
+    private Jugador jugadorDerecho;
+    private TipoPartido tipoPartido;
+    private boolean terminado;
+    private boolean pausado;
+
+    /**
+     * Crea el partido con los jugadores en sus puestos y el balón en el centro.
+     *
+     * @param jugadorIzquierdo el jugador que arranca a la izquierda
+     * @param jugadorDerecho   el jugador que arranca a la derecha
+     * @param tipoPartido      cómo se decide cuándo termina el partido
+     */
+<span class="fc" id="L36">    public Partido(Jugador jugadorIzquierdo, Jugador jugadorDerecho, TipoPartido tipoPartido) {</span>
+<span class="fc" id="L37">        this.jugadorIzquierdo = jugadorIzquierdo;</span>
+<span class="fc" id="L38">        this.jugadorDerecho = jugadorDerecho;</span>
+<span class="fc" id="L39">        this.tipoPartido = tipoPartido;</span>
+<span class="fc" id="L40">        cancha = new Cancha();</span>
+<span class="fc" id="L41">        balon = new Balon(cancha.getAncho() / 2, ALTURA_SAQUE);</span>
+<span class="fc" id="L42">        colocarJugadores();</span>
+<span class="fc" id="L43">    }</span>
+
+    /**
+     * Avanza el partido un paso, en este orden: el tiempo, las decisiones de cada
+     * jugador, el balón,
+     * los jugadores, los choques, los poderes, las patadas y los goles. Si está
+     * pausado o ya terminó,
+     * no hace nada.
+     *
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     */
+    public void actualizar(double segundos) {
+<span class="fc bfc" id="L55" title="All 4 branches covered.">        if (terminado || pausado) {</span>
+<span class="fc" id="L56">            return;</span>
+        }
+<span class="fc" id="L58">        tipoPartido.actualizar(segundos);</span>
+<span class="fc" id="L59">        jugadorIzquierdo.decidir(this, segundos);</span>
+<span class="fc" id="L60">        jugadorDerecho.decidir(this, segundos);</span>
+<span class="fc" id="L61">        balon.actualizar(segundos, cancha);</span>
+<span class="fc" id="L62">        actualizarBalonesFalsos(segundos);</span>
+<span class="fc" id="L63">        jugadorIzquierdo.actualizar(segundos);</span>
+<span class="fc" id="L64">        jugadorDerecho.actualizar(segundos);</span>
+<span class="fc" id="L65">        jugadorIzquierdo.moverse(segundos, cancha);</span>
+<span class="fc" id="L66">        jugadorDerecho.moverse(segundos, cancha);</span>
+<span class="fc" id="L67">        jugadorIzquierdo.chocarCon(jugadorDerecho, cancha);</span>
+<span class="fc" id="L68">        resolverPoder(jugadorIzquierdo, jugadorDerecho);</span>
+<span class="fc" id="L69">        resolverPoder(jugadorDerecho, jugadorIzquierdo);</span>
+<span class="fc" id="L70">        balon.chocarCon(jugadorIzquierdo);</span>
+<span class="fc" id="L71">        balon.chocarCon(jugadorDerecho);</span>
+<span class="fc" id="L72">        resolverPatada(jugadorIzquierdo, jugadorDerecho, 1);</span>
+<span class="fc" id="L73">        resolverPatada(jugadorDerecho, jugadorIzquierdo, -1);</span>
+<span class="fc" id="L74">        cancha.rebotarEnTravesanos(balon);</span>
+<span class="fc" id="L75">        verificarGol();</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (tipoPartido.haTerminado(jugadorIzquierdo.getGoles(), jugadorDerecho.getGoles())) {</span>
+<span class="fc" id="L77">            finalizar();</span>
+        }
+<span class="fc" id="L79">    }</span>
+
+    /** Pausa el partido. */
+    public void pausar() {
+<span class="fc" id="L83">        pausado = true;</span>
+<span class="fc" id="L84">    }</span>
+
+    /** Sigue el partido. */
+    public void reanudar() {
+<span class="fc" id="L88">        pausado = false;</span>
+<span class="fc" id="L89">    }</span>
+
+    /**
+     * Dice si el partido terminó.
+     *
+     * @return true si terminó
+     */
+    public boolean haTerminado() {
+<span class="fc" id="L97">        return terminado;</span>
+    }
+
+    /**
+     * Dice si está en pausa.
+     *
+     * @return true si está pausado
+     */
+    public boolean estaPausado() {
+<span class="fc" id="L106">        return pausado;</span>
+    }
+
+    /**
+     * El tipo de partido.
+     *
+     * @return el tipo de partido
+     */
+    public TipoPartido getTipoPartido() {
+<span class="fc" id="L115">        return tipoPartido;</span>
+    }
+
+    /**
+     * La cancha.
+     *
+     * @return la cancha
+     */
+    public Cancha getCancha() {
+<span class="fc" id="L124">        return cancha;</span>
+    }
+
+    /**
+     * El balón de verdad.
+     *
+     * @return el balón
+     */
+    public Balon getBalon() {
+<span class="fc" id="L133">        return balon;</span>
+    }
+
+    /**
+     * El jugador de la izquierda.
+     *
+     * @return el jugador
+     */
+    public Jugador getJugadorIzquierdo() {
+<span class="fc" id="L142">        return jugadorIzquierdo;</span>
+    }
+
+    /**
+     * El jugador de la derecha.
+     *
+     * @return el jugador
+     */
+    public Jugador getJugadorDerecho() {
+<span class="fc" id="L151">        return jugadorDerecho;</span>
+    }
+
+    private void verificarGol() {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (cancha.entroEnArcoIzquierdo(balon)) {</span>
+<span class="fc" id="L156">            anotar(jugadorDerecho, jugadorIzquierdo);</span>
+        }
+
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (cancha.entroEnArcoDerecho(balon)) {</span>
+<span class="fc" id="L160">            anotar(jugadorIzquierdo, jugadorDerecho);</span>
+        }
+<span class="fc" id="L162">    }</span>
+
+    private void anotar(Jugador anotador, Jugador receptor) {
+<span class="fc" id="L165">        anotador.anotarGol();</span>
+<span class="fc" id="L166">        receptor.recibirGol();</span>
+<span class="fc" id="L167">        reiniciarSaque();</span>
+<span class="fc" id="L168">        tipoPartido.alAnotarGol(this, anotador);</span>
+<span class="fc" id="L169">    }</span>
+
+    /**
+     * Saca a un jugador de la cancha y pone a otro en su lugar, del mismo lado.
+     * Después se hace el
+     * saque desde el centro.
+     *
+     * @param saliente el jugador que sale
+     * @param entrante el jugador que entra
+     * @throws IllegalArgumentException si el que sale no está jugando este partido
+     */
+    public void reemplazar(Jugador saliente, Jugador entrante) {
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (saliente == jugadorIzquierdo) {</span>
+<span class="fc" id="L182">            jugadorIzquierdo = entrante;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        } else if (saliente == jugadorDerecho) {</span>
+<span class="fc" id="L184">            jugadorDerecho = entrante;</span>
+        } else {
+<span class="fc" id="L186">            throw new IllegalArgumentException(&quot;El jugador que sale no está en el partido&quot;);</span>
+        }
+<span class="fc" id="L188">        reiniciarSaque();</span>
+<span class="fc" id="L189">    }</span>
+
+    private void reiniciarSaque() {
+<span class="fc" id="L192">        balon.reiniciar(cancha.getAncho() / 2, ALTURA_SAQUE);</span>
+<span class="fc" id="L193">        quitarBalonesFalsos();</span>
+<span class="fc" id="L194">        colocarJugadores();</span>
+<span class="fc" id="L195">    }</span>
+
+    private void finalizar() {
+<span class="fc" id="L198">        terminado = true;</span>
+<span class="fc" id="L199">        getResultado().repartirPuntos();</span>
+<span class="fc" id="L200">    }</span>
+
+    /**
+     * Cómo va el partido, o cómo quedó si ya terminó. Lo decide el tipo de partido.
+     *
+     * @return el resultado: una victoria o un empate
+     */
+    public Resultado getResultado() {
+<span class="fc" id="L208">        return tipoPartido.decidirResultado(jugadorIzquierdo, jugadorDerecho);</span>
+    }
+
+    /**
+     * Termina el partido y reparte los puntos. Si ya había terminado, no hace nada.
+     */
+    public void terminar() {
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (!terminado) {</span>
+<span class="fc" id="L216">            finalizar();</span>
+        }
+<span class="fc" id="L218">    }</span>
+
+    private void colocarJugadores() {
+<span class="fc" id="L221">        double y = cancha.getSuelo() - jugadorIzquierdo.getAlto();</span>
+<span class="fc" id="L222">        jugadorIzquierdo.colocar(cancha.getAncho() * 0.25 - jugadorIzquierdo.getAncho() / 2, y);</span>
+<span class="fc" id="L223">        jugadorDerecho.colocar(cancha.getAncho() * 0.75 - jugadorDerecho.getAncho() / 2, y);</span>
+<span class="fc" id="L224">    }</span>
+
+    private void resolverPatada(Jugador pateador, Jugador rival, int sentido) {
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        if (!pateador.consumirPatada()) {</span>
+<span class="fc" id="L228">            return;</span>
+        }
+        double pieX;
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (sentido == 1) {</span>
+<span class="fc" id="L232">            pieX = pateador.getX() + pateador.getAncho();</span>
+        } else {
+<span class="fc" id="L234">            pieX = pateador.getX() - ALCANCE_PIE;</span>
+        }
+<span class="fc" id="L236">        double pieY = pateador.getY() + pateador.getAlto() - ALTO_PIE;</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">        if (balon.tocaZona(pieX, pieY, ALCANCE_PIE, ALTO_PIE)) {</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            if (pateador.tieneAura()) {</span>
+<span class="fc" id="L239">                pateador.lanzarPoder(balon, sentido);</span>
+            } else {
+<span class="fc" id="L241">                pateador.patearBalon(balon, sentido);</span>
+            }
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        } else if (rival.ocupaZona(pieX, pieY, ALCANCE_PIE, ALTO_PIE)) {</span>
+<span class="fc" id="L244">            rival.recibirDano(pateador.danoPatada());</span>
+        }
+<span class="fc" id="L246">    }</span>
+
+    private void resolverPoder(Jugador jugador, Jugador rival) {
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        if (!balon.toca(jugador)) {</span>
+<span class="fc" id="L250">            return;</span>
+        }
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (balon.getPoder().esDe(rival)) {</span>
+<span class="fc" id="L253">            recibirTiroPoder(jugador);</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        } else if (jugador.tieneAura()) {</span>
+<span class="fc" id="L255">            jugador.lanzarPoder(balon, sentidoDeAtaque(jugador));</span>
+        }
+<span class="fc" id="L257">    }</span>
+
+    private void recibirTiroPoder(Jugador afectado) {
+<span class="fc" id="L260">        Poder poder = balon.getPoder();</span>
+<span class="fc" id="L261">        balon.quitarPoder();</span>
+<span class="fc" id="L262">        quitarBalonesFalsos();</span>
+<span class="fc" id="L263">        poder.golpear(afectado, this);</span>
+<span class="fc" id="L264">    }</span>
+
+    /**
+     * Hacia dónde ataca un jugador.
+     *
+     * @param jugador el jugador
+     * @return 1 si ataca hacia la derecha y -1 si ataca hacia la izquierda
+     */
+    public int sentidoDeAtaque(Jugador jugador) {
+<span class="fc bfc" id="L273" title="All 2 branches covered.">        return (jugador == jugadorIzquierdo) ? 1 : -1;</span>
+    }
+
+    /**
+     * Hacia dónde queda el arco que defiende un jugador.
+     *
+     * @param jugador el jugador
+     * @return 1 si queda a la derecha y -1 si queda a la izquierda
+     */
+    public int sentidoHaciaSuArco(Jugador jugador) {
+<span class="fc" id="L283">        return -sentidoDeAtaque(jugador);</span>
+    }
+
+    /**
+     * El rival de un jugador.
+     *
+     * @param jugador el jugador
+     * @return el otro jugador
+     */
+    public Jugador rivalDe(Jugador jugador) {
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">        return (jugador == jugadorIzquierdo) ? jugadorDerecho : jugadorIzquierdo;</span>
+    }
+
+    /**
+     * Saca balones falsos desde donde está el balón, abiertos en abanico hacia
+     * arriba. Duran un tiempo
+     * y desaparecen.
+     *
+     * @param cantidad cuántos balones falsos
+     * @param duracion cuántos segundos dura
+     */
+    public void dividirBalon(int cantidad, double duracion) {
+<span class="fc" id="L305">        quitarBalonesFalsos();</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">        for (int i = 0; i &lt; cantidad; i++) {</span>
+<span class="fc" id="L307">            Balon falso = new Balon(balon.getX(), balon.getY());</span>
+<span class="fc" id="L308">            double angulo = Math.PI * (i + 1) / (cantidad + 1);</span>
+<span class="fc" id="L309">            falso.aplicarImpulso(Math.cos(angulo) * VELOCIDAD_FALSOS, -Math.sin(angulo) * VELOCIDAD_FALSOS);</span>
+<span class="fc" id="L310">            balonesFalsos.add(falso);</span>
+        }
+<span class="fc" id="L312">        tiempoFalsos = duracion;</span>
+<span class="fc" id="L313">    }</span>
+
+    private void actualizarBalonesFalsos(double segundos) {
+<span class="fc bfc" id="L316" title="All 2 branches covered.">        if (balonesFalsos.isEmpty()) {</span>
+<span class="fc" id="L317">            return;</span>
+        }
+<span class="fc" id="L319">        tiempoFalsos -= segundos;</span>
+<span class="fc bfc" id="L320" title="All 2 branches covered.">        if (tiempoFalsos &lt;= 0) {</span>
+<span class="fc" id="L321">            quitarBalonesFalsos();</span>
+<span class="fc" id="L322">            return;</span>
+        }
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        for (Balon falso : balonesFalsos) {</span>
+<span class="fc" id="L325">            falso.actualizar(segundos, cancha);</span>
+<span class="fc" id="L326">            cancha.rebotarEnTravesanos(falso);</span>
+<span class="fc" id="L327">        }</span>
+<span class="fc" id="L328">    }</span>
+
+    private void quitarBalonesFalsos() {
+<span class="fc" id="L331">        balonesFalsos.clear();</span>
+<span class="fc" id="L332">        tiempoFalsos = 0;</span>
+<span class="fc" id="L333">    }</span>
+
+    /**
+     * Los balones falsos que hay en la cancha.
+     *
+     * @return ventana a la lista; está vacía si no hay
+     */
+    public List&lt;Balon&gt; getBalonesFalsos() {
+<span class="fc" id="L341">        return Collections.unmodifiableList(balonesFalsos);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

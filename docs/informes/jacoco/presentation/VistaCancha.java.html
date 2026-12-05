@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VistaCancha.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">VistaCancha.java</span></div><h1>VistaCancha.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+
+import domain.DOPOSoccer;
+
+/** Dibuja el fondo de la cancha. */
+<span class="nc" id="L11">public class VistaCancha implements Vista {</span>
+<span class="nc" id="L12">    private final Vista arcos = new VistaCompuesta()</span>
+<span class="nc" id="L13">        .agregar(new VistaArco(DOPOSoccer.IZQUIERDO))</span>
+<span class="nc" id="L14">        .agregar(new VistaArco(DOPOSoccer.DERECHO));</span>
+
+    @Override
+    public void dibujar(Graphics2D g2, DOPOSoccer juego) {
+<span class="nc" id="L18">        int ancho = (int) juego.getAnchoCancha();</span>
+<span class="nc" id="L19">        int alto = (int) juego.getAltoCancha();</span>
+<span class="nc" id="L20">        BufferedImage fondo = Imagenes.get(&quot;DSCancha.png&quot;);</span>
+<span class="nc bnc" id="L21" title="All 2 branches missed.">        if (fondo != null) {</span>
+<span class="nc" id="L22">            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);</span>
+<span class="nc" id="L23">            g2.drawImage(fondo, 0, 0, ancho, alto, null);</span>
+        } else {
+<span class="nc" id="L25">            int suelo = (int) juego.getSuelo();</span>
+<span class="nc" id="L26">            g2.setColor(Estilo.FONDO);</span>
+<span class="nc" id="L27">            g2.fillRect(0, 0, ancho, suelo);</span>
+<span class="nc" id="L28">            g2.setColor(new Color(40, 150, 160));</span>
+<span class="nc" id="L29">            g2.fillRect(0, suelo, ancho, alto - suelo);</span>
+<span class="nc" id="L30">            arcos.dibujar(g2, juego);</span>
+        }
+<span class="nc" id="L32">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

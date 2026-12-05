@@ -1,11 +1,12 @@
 package domain;
-import java.io.Serializable;
 
 /**
- * Lo que lleva el balón después de un tiro de poder: quién lo lanzó, cuánto daño hace y qué efecto
+ * Lo que lleva el balón después de un tiro de poder: quién lo lanzó, cuánto
+ * daño hace y qué efecto
  * deja. Dura unos segundos o hasta que golpee a alguien.
  */
-public class TiroPoder implements Serializable{
+public class TiroPoder implements Poder {
+    private static final long serialVersionUID = 1L;
     private static final double DURACION = 2.5;
     private Jugador lanzador;
     private double dano;
@@ -16,12 +17,12 @@ public class TiroPoder implements Serializable{
     /**
      * Crea el tiro de poder.
      *
-     * @param lanzador quien lanzó el poder
-     * @param dano cuánta vida le quita
-     * @param efecto lo que le pasa al rival si lo golpea
+     * @param lanzador       quien lanzó el poder
+     * @param dano           cuánta vida le quita
+     * @param efecto         lo que le pasa al rival si lo golpea
      * @param factorGravedad cuánto le afecta la gravedad al balón mientras dura
      */
-    public TiroPoder(Jugador lanzador, double dano, Efecto efecto, double factorGravedad){
+    public TiroPoder(Jugador lanzador, double dano, Efecto efecto, double factorGravedad) {
         this.lanzador = lanzador;
         this.dano = dano;
         this.efecto = efecto;
@@ -34,7 +35,8 @@ public class TiroPoder implements Serializable{
      *
      * @param segundos cuánto tiempo pasó desde la última vez, en segundos
      */
-    public void actualizar(double segundos){
+    @Override
+    public void actualizar(double segundos) {
         segundosRestantes = Math.max(segundosRestantes - segundos, 0);
     }
 
@@ -43,7 +45,8 @@ public class TiroPoder implements Serializable{
      *
      * @return true si se acabó
      */
-    public boolean haTerminado(){
+    @Override
+    public boolean haTerminado() {
         return segundosRestantes == 0;
     }
 
@@ -53,35 +56,9 @@ public class TiroPoder implements Serializable{
      * @param jugador el jugador
      * @return true si es suyo
      */
-    public boolean esDe(Jugador jugador){
+    @Override
+    public boolean esDe(Jugador jugador) {
         return lanzador == jugador;
-    }
-
-    /**
-     * Quien lanzó el poder.
-     *
-     * @return el jugador
-     */
-    public Jugador getLanzador(){
-        return lanzador;
-    }
-
-    /**
-     * Cuánta vida quita.
-     *
-     * @return el daño
-     */
-    public double getDano(){
-        return dano;
-    }
-
-    /**
-     * El efecto que le deja al rival.
-     *
-     * @return el efecto
-     */
-    public Efecto getEfecto(){
-        return efecto;
     }
 
     /**
@@ -89,7 +66,40 @@ public class TiroPoder implements Serializable{
      *
      * @return 1 si cae normal, 0 si va recto
      */
-    public double getFactorGravedad(){
+    @Override
+    public double getFactorGravedad() {
         return factorGravedad;
+    }
+
+    /**
+     * Es un poder de verdad.
+     *
+     * @return true
+     */
+    @Override
+    public boolean estaActivo() {
+        return true;
+    }
+
+    /**
+     * Le quita la vida al jugador golpeado y le deja el efecto.
+     *
+     * @param afectado el jugador que golpeó el balón
+     * @param partido  el partido donde pasa
+     */
+    @Override
+    public void golpear(Jugador afectado, Partido partido) {
+        afectado.recibirDano(dano);
+        afectado.aplicarEfecto(efecto, partido);
+    }
+
+    /**
+     * El nombre del personaje que lanzó el poder.
+     *
+     * @return el nombre, por ejemplo "Camerún"
+     */
+    @Override
+    public String getNombreLanzador() {
+        return lanzador.getPersonaje().getNombre();
     }
 }

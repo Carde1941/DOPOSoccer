@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Confusion.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Confusion.java</span></div><h1>Confusion.java</h1><pre class="source lang-java linenums">package domain;
+
+/**
+ * El efecto del poder de Estados Unidos. Al empezar, el balón se divide en
+ * varios iguales; solo uno es
+ * el de verdad. Los falsos desaparecen cuando se acaba el efecto.
+ */
+public class Confusion extends Efecto {
+    private static final long serialVersionUID = 1L;
+    private static final double DURACION = 2.5;
+    private static final int BALONES_FALSOS = 7;
+
+    /** Crea el efecto con su duración. */
+    public Confusion() {
+<span class="fc" id="L15">        super(DURACION);</span>
+<span class="fc" id="L16">    }</span>
+
+    @Override
+    public String getDescripcion() {
+<span class="fc" id="L20">        return &quot;El balón se divide en &quot; + (BALONES_FALSOS + 1) + &quot; iguales; &quot; + BALONES_FALSOS + &quot; son falsos.&quot;;</span>
+    }
+
+    @Override
+    public String getNombre() {
+<span class="nc" id="L25">        return &quot;Confusión&quot;;</span>
+    }
+
+    /**
+     * Divide el balón en varios balones falsos.
+     *
+     * @param afectado el jugador que recibió el efecto
+     * @param partido  el partido que se está jugando
+     */
+    @Override
+    public void alEmpezar(Jugador afectado, Partido partido) {
+<span class="fc" id="L36">        partido.dividirBalon(BALONES_FALSOS, DURACION);</span>
+<span class="fc" id="L37">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

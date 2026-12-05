@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VistaMarcador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">VistaMarcador.java</span></div><h1>VistaMarcador.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.util.Locale;
+
+import domain.DOPOSoccer;
+import domain.DOPOSoccerException;
+
+/**
+ * Dibuja la parte de arriba de la pantalla: el personaje, la vida y el poder de cada jugador, y en el
+ * centro el marcador.
+ */
+<span class="nc" id="L18">public class VistaMarcador implements Vista {</span>
+<span class="nc" id="L19">    private static final Color CAJA = new Color(20, 10, 40, 215);</span>
+<span class="nc" id="L20">    private static final Color VACIO = new Color(60, 45, 90);</span>
+<span class="nc" id="L21">    private static final Color VIDA = new Color(80, 220, 110);</span>
+<span class="nc" id="L22">    private static final Font NOMBRE = Fuentes.juego(22f);</span>
+<span class="nc" id="L23">    private static final Font GOLES = Fuentes.juego(48f);</span>
+<span class="nc" id="L24">    private static final Font INFO = Fuentes.juego(18f);</span>
+<span class="nc" id="L25">    private static final Font ETIQUETA = Estilo.NORMAL.deriveFont(13f);</span>
+    private static final int ANCHO_LADO = 420;
+    private static final int ANCHO_CENTRO = 220;
+    private static final int MARGEN = 16;
+    private static final int ALTO = 114;
+<span class="nc" id="L30">    private static final Font ESTADO = Estilo.NORMAL.deriveFont(14f);</span>
+
+    @Override
+    public void dibujar(Graphics2D g2, DOPOSoccer juego) {
+<span class="nc" id="L34">        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);</span>
+<span class="nc" id="L35">        int ancho = (int) juego.getAnchoCancha();</span>
+<span class="nc" id="L36">        dibujarLado(g2, juego, DOPOSoccer.IZQUIERDO, MARGEN, Estilo.CIAN);</span>
+<span class="nc" id="L37">        dibujarLado(g2, juego, DOPOSoccer.DERECHO, ancho - MARGEN - ANCHO_LADO, Estilo.ROSADO);</span>
+<span class="nc" id="L38">        dibujarCentro(g2, juego, (ancho - ANCHO_CENTRO) / 2);</span>
+<span class="nc" id="L39">    }</span>
+
+    private void dibujarLado(Graphics2D g2, DOPOSoccer juego, int lado, int x, Color color) {
+<span class="nc" id="L42">        String personaje = juego.getPersonaje(lado);</span>
+<span class="nc" id="L43">        caja(g2, x, MARGEN, ANCHO_LADO, ALTO, color);</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        boolean izquierdo = lado == DOPOSoccer.IZQUIERDO;</span>
+<span class="nc" id="L45">        g2.setFont(NOMBRE);</span>
+<span class="nc" id="L46">        g2.setColor(Estilo.TEXTO);</span>
+<span class="nc" id="L47">        String nombre = personaje.toUpperCase(Locale.ROOT);</span>
+<span class="nc" id="L48">        int anchoNombre = g2.getFontMetrics().stringWidth(nombre);</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        g2.drawString(nombre, izquierdo ? x + 18 : x + ANCHO_LADO - 18 - anchoNombre, MARGEN + 34);</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        dibujarEstado(g2, juego, lado, personaje, izquierdo ? x + ANCHO_LADO - 18 : x + 18, izquierdo);</span>
+
+<span class="nc" id="L52">        double vida = juego.getVida(lado) / juego.getVidaMaxima(lado);</span>
+<span class="nc" id="L53">        double poder = juego.getProgresoPoder(lado);</span>
+<span class="nc" id="L54">        barra(g2, x + 18, MARGEN + 46, ANCHO_LADO - 36, 16, vida, VIDA, &quot;VIDA&quot;, izquierdo);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        barra(g2, x + 18, MARGEN + 70, ANCHO_LADO - 36, 12, poder, poder &gt;= 1 ? Estilo.AMARILLO : color, &quot;PODER&quot;, izquierdo);</span>
+<span class="nc" id="L56">        dibujarProgreso(g2, juego, lado, x, izquierdo);</span>
+<span class="nc" id="L57">    }</span>
+
+    private void dibujarProgreso(Graphics2D g2, DOPOSoccer juego, int lado, int x, boolean izquierdo) {
+<span class="nc" id="L60">        StringBuilder texto = new StringBuilder();</span>
+        try {
+<span class="nc bnc" id="L62" title="All 2 branches missed.">            for (String estadistica : juego.getEstadisticas()) {</span>
+<span class="nc" id="L63">                texto.append(estadistica).append(&quot; &quot;).append(juego.getNivel(lado, estadistica)).append(&quot;   &quot;);</span>
+<span class="nc" id="L64">            }</span>
+<span class="nc" id="L65">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L66">            Log.record(e);</span>
+<span class="nc" id="L67">        }</span>
+<span class="nc" id="L68">        texto.append(juego.getPuntosAcumulados(lado)).append(&quot; pts&quot;);</span>
+<span class="nc" id="L69">        g2.setFont(ETIQUETA);</span>
+<span class="nc" id="L70">        g2.setColor(Estilo.TEXTO);</span>
+<span class="nc" id="L71">        int anchoTexto = g2.getFontMetrics().stringWidth(texto.toString());</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        g2.drawString(texto.toString(), izquierdo ? x + 18 : x + ANCHO_LADO - 18 - anchoTexto, MARGEN + 102);</span>
+<span class="nc" id="L73">    }</span>
+
+    /** Al otro lado del nombre: aturdido, el efecto que sufre, el aura activa o el poder listo con su tecla. */
+    private void dibujarEstado(Graphics2D g2, DOPOSoccer juego, int lado, String personaje, int borde, boolean izquierdo) {
+        String texto;
+        Color color;
+<span class="nc" id="L79">        String efecto = juego.getEfecto(lado);</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (juego.estaAturdido(lado)) {</span>
+<span class="nc" id="L81">            texto = &quot;ATURDIDO&quot;;</span>
+<span class="nc" id="L82">            color = Estilo.PELIGRO;</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        } else if (juego.tieneEfecto(lado)) {</span>
+<span class="nc" id="L84">            texto = efecto.toUpperCase(Locale.ROOT);</span>
+<span class="nc" id="L85">            color = Estilo.PELIGRO;</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        } else if (juego.tieneAura(lado)) {</span>
+<span class="nc" id="L87">            texto = &quot;¡&quot; + nombrePoder(juego, personaje).toUpperCase(Locale.ROOT) + &quot;!&quot;;</span>
+<span class="nc" id="L88">            color = Apariencia.aura(personaje);</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        } else if (juego.getProgresoPoder(lado) &gt;= 1) {</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">            texto = juego.usaTeclado(lado) ? &quot;PODER LISTO (&quot; + teclaPoder(lado) + &quot;)&quot; : &quot;PODER LISTO&quot;;</span>
+<span class="nc" id="L91">            color = Estilo.AMARILLO;</span>
+        } else {
+<span class="nc" id="L93">            return;</span>
+        }
+<span class="nc" id="L95">        g2.setFont(ESTADO);</span>
+<span class="nc" id="L96">        int anchoTexto = g2.getFontMetrics().stringWidth(texto);</span>
+<span class="nc" id="L97">        g2.setColor(color);</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">        g2.drawString(texto, izquierdo ? borde - anchoTexto : borde, MARGEN + 32);</span>
+<span class="nc" id="L99">    }</span>
+
+    private String nombrePoder(DOPOSoccer juego, String personaje) {
+        try {
+<span class="nc" id="L103">            return juego.getNombrePoder(personaje);</span>
+<span class="nc" id="L104">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L105">            Log.record(e);</span>
+<span class="nc" id="L106">            return &quot;Poder&quot;;</span>
+        }
+    }
+
+    private String teclaPoder(int lado) {
+<span class="nc" id="L111">        return Controles.de(lado).getTeclas().get(Controles.PODER);</span>
+    }
+
+    private void dibujarCentro(Graphics2D g2, DOPOSoccer juego, int x) {
+<span class="nc" id="L115">        caja(g2, x, MARGEN, ANCHO_CENTRO, ALTO, Estilo.AMARILLO);</span>
+<span class="nc" id="L116">        String marcador = juego.getGoles(DOPOSoccer.IZQUIERDO) + &quot; - &quot; + juego.getGoles(DOPOSoccer.DERECHO);</span>
+<span class="nc" id="L117">        centrado(g2, marcador, GOLES, Estilo.AMARILLO, x, ANCHO_CENTRO, MARGEN + 56);</span>
+<span class="nc" id="L118">        centrado(g2, juego.getInformacion().toUpperCase(Locale.ROOT), INFO, Estilo.TEXTO, x, ANCHO_CENTRO, MARGEN + 84);</span>
+<span class="nc" id="L119">    }</span>
+
+    private void barra(Graphics2D g2, int x, int y, int ancho, int alto, double progreso, Color color,
+                       String etiqueta, boolean izquierdo) {
+<span class="nc" id="L123">        double p = Math.max(0, Math.min(1, progreso));</span>
+<span class="nc" id="L124">        int lleno = (int) (ancho * p);</span>
+<span class="nc" id="L125">        g2.setColor(VACIO);</span>
+<span class="nc" id="L126">        g2.fillRoundRect(x, y, ancho, alto, alto, alto);</span>
+<span class="nc" id="L127">        g2.setColor(color);</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        g2.fillRoundRect(izquierdo ? x : x + ancho - lleno, y, lleno, alto, alto, alto);</span>
+<span class="nc" id="L129">        g2.setColor(Estilo.CONTORNO);</span>
+<span class="nc" id="L130">        g2.setStroke(new BasicStroke(2));</span>
+<span class="nc" id="L131">        g2.drawRoundRect(x, y, ancho, alto, alto, alto);</span>
+<span class="nc" id="L132">        g2.setFont(ETIQUETA);</span>
+<span class="nc" id="L133">        FontMetrics fm = g2.getFontMetrics();</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        int texto = izquierdo ? x + ancho - fm.stringWidth(etiqueta) - 8 : x + 8;</span>
+<span class="nc" id="L135">        g2.setColor(Estilo.TEXTO);</span>
+<span class="nc" id="L136">        g2.drawString(etiqueta, texto, y + (alto + fm.getAscent()) / 2 - 2);</span>
+<span class="nc" id="L137">    }</span>
+
+    private void caja(Graphics2D g2, int x, int y, int ancho, int alto, Color borde) {
+<span class="nc" id="L140">        g2.setColor(CAJA);</span>
+<span class="nc" id="L141">        g2.fillRoundRect(x, y, ancho, alto, 22, 22);</span>
+<span class="nc" id="L142">        g2.setColor(borde);</span>
+<span class="nc" id="L143">        g2.setStroke(new BasicStroke(3));</span>
+<span class="nc" id="L144">        g2.drawRoundRect(x, y, ancho, alto, 22, 22);</span>
+<span class="nc" id="L145">    }</span>
+
+    private void centrado(Graphics2D g2, String texto, Font fuente, Color color, int x, int ancho, int y) {
+<span class="nc" id="L148">        g2.setFont(fuente);</span>
+<span class="nc" id="L149">        int anchoTexto = g2.getFontMetrics().stringWidth(texto);</span>
+<span class="nc" id="L150">        g2.setColor(color);</span>
+<span class="nc" id="L151">        g2.drawString(texto, x + (ancho - anchoTexto) / 2, y);</span>
+<span class="nc" id="L152">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

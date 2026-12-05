@@ -3,6 +3,7 @@ package presentation;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -95,6 +96,6 @@ public class Selector<T> extends JPanel {
     }
 
     private void mostrarValor() {
-        valor.setText(getValor().toString().toUpperCase());
+        valor.setText(getValor().toString().toUpperCase(Locale.ROOT));
     }
 }

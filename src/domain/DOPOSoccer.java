@@ -1,17 +1,14 @@
 package domain;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-import java.io.FileInputStream;
-import java.io.ObjectInputStream;
 
 import java.util.List;
 
 /**
- * La puerta de entrada al juego. La pantalla solo habla con esta clase: le pide crear partidos, le
- * pasa las teclas y le pregunta qué dibujar. A los jugadores se les nombra con IZQUIERDO y DERECHO.
+ * La puerta de entrada al juego. La pantalla solo habla con esta clase: le pide
+ * crear partidos, le
+ * pasa las teclas y le pregunta qué dibujar. A los jugadores se les nombra con
+ * IZQUIERDO y DERECHO.
  */
 public class DOPOSoccer {
     /** El jugador que juega en la izquierda. */
@@ -22,7 +19,7 @@ public class DOPOSoccer {
     public static final int EMPATE = -1;
 
     private Partido partido;
-    private final Perfil[] perfiles = {new Perfil(), new Perfil()};
+    private final Perfil[] perfiles = { new Perfil(), new Perfil() };
     private boolean puntosEntregados;
 
     /**
@@ -48,7 +45,7 @@ public class DOPOSoccer {
     /**
      * El texto que se muestra para una cantidad.
      *
-     * @param tipo el nombre del tipo de partido, por ejemplo "Por tiempo"
+     * @param tipo     el nombre del tipo de partido, por ejemplo "Por tiempo"
      * @param cantidad los minutos o los goles
      * @return el texto, por ejemplo "2 minutos"
      * @throws DOPOSoccerException si el tipo no existe
@@ -58,21 +55,23 @@ public class DOPOSoccer {
     }
 
     /**
-     * Arranca un partido nuevo. Cada jugador entra con las estadísticas que ha ido mejorando.
+     * Arranca un partido nuevo. Cada jugador entra con las estadísticas que ha ido
+     * mejorando.
      *
-     * @param tipo el nombre del tipo de partido, por ejemplo "Por tiempo"
+     * @param tipo     el nombre del tipo de partido, por ejemplo "Por tiempo"
      * @param cantidad los minutos o los goles
      * @throws DOPOSoccerException si el tipo no existe o la cantidad no sirve
      */
     public void nuevoPartido(String tipo, int cantidad) throws DOPOSoccerException {
         TipoPartido tipoPartido = Catalogo.crearTipoPartido(tipo, cantidad);
         partido = new Partido(new Jugador(perfiles[IZQUIERDO].getEstadisticas()),
-            new Jugador(perfiles[DERECHO].getEstadisticas()), tipoPartido);
+                new Jugador(perfiles[DERECHO].getEstadisticas()), tipoPartido);
         puntosEntregados = false;
     }
 
     /**
-     * Avanza el partido. Si con eso termina, les entrega los puntos a los jugadores.
+     * Avanza el partido. Si con eso termina, les entrega los puntos a los
+     * jugadores.
      *
      * @param segundos cuánto tiempo pasó desde la última vez, en segundos
      */
@@ -181,7 +180,7 @@ public class DOPOSoccer {
     /**
      * Le pone un personaje al jugador.
      *
-     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param jugador   el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
      * @param personaje el nombre del personaje, por ejemplo "Camerún"
      * @throws DOPOSoccerException si el personaje no existe
      */
@@ -223,7 +222,8 @@ public class DOPOSoccer {
     }
 
     /**
-     * Cuánta vida quita el poder de un personaje, antes de sumarle la mejora de Kick.
+     * Cuánta vida quita el poder de un personaje, antes de sumarle la mejora de
+     * Kick.
      *
      * @param personaje el nombre del personaje, por ejemplo "Camerún"
      * @return el daño base
@@ -275,6 +275,16 @@ public class DOPOSoccer {
     }
 
     /**
+     * Dice si el jugador tiene encima el efecto de un poder.
+     *
+     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @return true si tiene uno
+     */
+    public boolean tieneEfecto(int jugador) {
+        return jugador(jugador).getEfecto().estaActivo();
+    }
+
+    /**
      * Dice si el balón lleva un tiro de poder.
      *
      * @return true si lleva uno
@@ -292,7 +302,7 @@ public class DOPOSoccer {
         if (!balonTienePoder()) {
             return null;
         }
-        return partido.getBalon().getPoder().getLanzador().getPersonaje().getNombre();
+        return partido.getBalon().getPoder().getNombreLanzador();
     }
 
     /**
@@ -323,7 +333,6 @@ public class DOPOSoccer {
     public double getYBalonFalso(int indice) {
         return partido.getBalonesFalsos().get(indice).getY();
     }
-
 
     /**
      * El ancho de la cancha.
@@ -414,7 +423,6 @@ public class DOPOSoccer {
     public double getRadioBalon() {
         return partido.getBalon().getRadio();
     }
-
 
     /**
      * Dónde está el jugador, de izquierda a derecha.
@@ -527,11 +535,12 @@ public class DOPOSoccer {
     }
 
     /**
-     * El texto que va debajo del marcador: el tiempo que queda, la meta de goles o "Muerte súbita".
+     * El texto que va debajo del marcador: el tiempo que queda, la meta de goles o
+     * "Muerte súbita".
      *
      * @return el texto
      */
-    public String getInformacion(){
+    public String getInformacion() {
         return partido.getTipoPartido().getInformacion(getGoles(IZQUIERDO), getGoles(DERECHO));
     }
 
@@ -541,14 +550,14 @@ public class DOPOSoccer {
      * @return IZQUIERDO, DERECHO o EMPATE
      */
     public int getGanador() {
-        Jugador ganador = partido.getGanador();
-        if (ganador == null) {
-            return EMPATE;
-        }
-        if (ganador == partido.getJugadorIzquierdo()) {
+        Resultado resultado = partido.getResultado();
+        if (resultado.gano(partido.getJugadorIzquierdo())) {
             return IZQUIERDO;
         }
-        return DERECHO;
+        if (resultado.gano(partido.getJugadorDerecho())) {
+            return DERECHO;
+        }
+        return EMPATE;
     }
 
     private Jugador jugador(int jugador) {
@@ -562,39 +571,30 @@ public class DOPOSoccer {
      * Guarda la partida en un archivo para seguirla después.
      *
      * @param archivo dónde se guarda
-     * @throws DOPOSoccerException si no hay partido o no se pudo escribir el archivo
+     * @throws DOPOSoccerException si no hay partido o no se pudo escribir el
+     *                             archivo
      */
-    public void guardar(File archivo) throws DOPOSoccerException{
-        if (partido == null){
+    public void guardar(File archivo) throws DOPOSoccerException {
+        if (partido == null) {
             throw new DOPOSoccerException(DOPOSoccerException.NO_HAY_PARTIDO);
         }
-        try(FileOutputStream escritura = new FileOutputStream(archivo);
-            ObjectOutputStream salida = new ObjectOutputStream(escritura)){
-            salida.writeObject(partido);
-        } catch (IOException e){
-        throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_GUARDAR, e);
-        }
+        Archivo.escribir(partido, archivo, DOPOSoccerException.ERROR_AL_GUARDAR);
     }
 
     /**
-     * Abre una partida guardada. Si algo falla, el partido que se estaba jugando no se pierde.
+     * Abre una partida guardada. Si algo falla, el partido que se estaba jugando no
+     * se pierde.
      *
      * @param archivo el archivo que se va a abrir
      * @throws DOPOSoccerException si no se pudo leer el archivo o no es una partida
      */
-    public void abrir(File archivo) throws DOPOSoccerException{
-        try (FileInputStream lectura = new FileInputStream(archivo);
-            ObjectInputStream entrada = new ObjectInputStream(lectura)){
-                Object leido = entrada.readObject();
-            if (!(leido instanceof Partido)){
-                throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PARTIDA);
-            }
-            partido = (Partido) leido;
-            puntosEntregados = partido.haTerminado();
-        } catch(IOException | ClassNotFoundException e){
-            throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_ABRIR, e);
+    public void abrir(File archivo) throws DOPOSoccerException {
+        Object leido = Archivo.leer(archivo, DOPOSoccerException.ERROR_AL_ABRIR);
+        if (!(leido instanceof Partido)) {
+            throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PARTIDA);
         }
-
+        partido = (Partido) leido;
+        puntosEntregados = partido.haTerminado();
     }
 
     /**
@@ -602,7 +602,7 @@ public class DOPOSoccer {
      *
      * @return la lista de nombres
      */
-    public List<String> getMaquinas(){
+    public List<String> getMaquinas() {
         return Catalogo.getMaquinas();
     }
 
@@ -610,13 +610,13 @@ public class DOPOSoccer {
      * Hace que una máquina maneje al jugador.
      *
      * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
-     * @param perfil el nombre de la máquina, por ejemplo "Defensiva"
+     * @param perfil  el nombre de la máquina, por ejemplo "Defensiva"
      * @throws DOPOSoccerException si la máquina no existe
      */
-    public void ponerMaquina(int jugador, String perfil) throws DOPOSoccerException{
-        Controlador maquina = Catalogo.crearMaquina(perfil);   
-        Jugador elegido = jugador(jugador);                   
-        elegido.setControlador(maquina);        
+    public void ponerMaquina(int jugador, String perfil) throws DOPOSoccerException {
+        Controlador maquina = Catalogo.crearMaquina(perfil);
+        Jugador elegido = jugador(jugador);
+        elegido.setControlador(maquina);
     }
 
     /**
@@ -625,7 +625,7 @@ public class DOPOSoccer {
      * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
      * @return true si lo maneja una persona
      */
-    public boolean usaTeclado(int jugador){
+    public boolean usaTeclado(int jugador) {
         return jugador(jugador).usaTeclado();
     }
 
@@ -634,65 +634,67 @@ public class DOPOSoccer {
      *
      * @return la lista de nombres
      */
-    public List<String> getEstadisticas(){
+    public List<String> getEstadisticas() {
         return perfiles[IZQUIERDO].getEstadisticas().getNombres();
     }
 
     /**
      * El nivel que tiene el jugador en una estadística.
      *
-     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
      * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
      * @return el nivel, de 1 a 10
      * @throws DOPOSoccerException si la estadística no existe
      */
-    public int getNivel(int jugador, String estadistica) throws DOPOSoccerException{
+    public int getNivel(int jugador, String estadistica) throws DOPOSoccerException {
         return perfiles[jugador].getEstadisticas().getNivel(estadistica);
     }
 
     /**
      * Dice si una estadística ya está en el nivel máximo.
      *
-     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
      * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
      * @return true si ya no se puede subir más
      * @throws DOPOSoccerException si la estadística no existe
      */
-    public boolean estaAlMaximo(int jugador, String estadistica) throws DOPOSoccerException{
+    public boolean estaAlMaximo(int jugador, String estadistica) throws DOPOSoccerException {
         return perfiles[jugador].getEstadisticas().estaAlMaximo(estadistica);
     }
 
     /**
      * Cuántos puntos cuesta subir una estadística un nivel.
      *
-     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
      * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
      * @return el precio en puntos
      * @throws DOPOSoccerException si la estadística no existe
      */
-    public int getPrecioMejora(int jugador, String estadistica) throws DOPOSoccerException{
+    public int getPrecioMejora(int jugador, String estadistica) throws DOPOSoccerException {
         return perfiles[jugador].precioMejora(estadistica);
     }
 
     /**
      * Sube un nivel una estadística del jugador y le cobra los puntos.
      *
-     * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param jugador     el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
      * @param estadistica el nombre de la estadística: Speed, Kick, Jump o Survival
-     * @throws DOPOSoccerException si la estadística no existe, ya está al máximo o no alcanzan los
+     * @throws DOPOSoccerException si la estadística no existe, ya está al máximo o
+     *                             no alcanzan los
      *                             puntos
      */
-    public void mejorar(int jugador, String estadistica) throws DOPOSoccerException{
+    public void mejorar(int jugador, String estadistica) throws DOPOSoccerException {
         perfiles[jugador].mejorar(estadistica);
     }
 
     /**
-     * Los puntos que el jugador ha juntado entre todos los partidos y todavía no ha gastado.
+     * Los puntos que el jugador ha juntado entre todos los partidos y todavía no ha
+     * gastado.
      *
      * @param jugador el jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
      * @return los puntos disponibles
      */
-    public int getPuntosAcumulados(int jugador){
+    public int getPuntosAcumulados(int jugador) {
         return perfiles[jugador].getPuntos();
     }
 
@@ -702,13 +704,8 @@ public class DOPOSoccer {
      * @param archivo dónde se guarda
      * @throws DOPOSoccerException si no se pudo escribir el archivo
      */
-    public void guardarProgreso(File archivo) throws DOPOSoccerException{
-        try(FileOutputStream escritura = new FileOutputStream(archivo);
-            ObjectOutputStream salida = new ObjectOutputStream(escritura)){
-            salida.writeObject(perfiles);
-        } catch (IOException e){
-            throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_GUARDAR_PROGRESO, e);
-        }
+    public void guardarProgreso(File archivo) throws DOPOSoccerException {
+        Archivo.escribir(perfiles, archivo, DOPOSoccerException.ERROR_AL_GUARDAR_PROGRESO);
     }
 
     /**
@@ -717,23 +714,18 @@ public class DOPOSoccer {
      * @param archivo el archivo con el progreso
      * @throws DOPOSoccerException si no se pudo leer el archivo o no es un progreso
      */
-    public void abrirProgreso(File archivo) throws DOPOSoccerException{
-        try (FileInputStream lectura = new FileInputStream(archivo);
-            ObjectInputStream entrada = new ObjectInputStream(lectura)){
-            Object leido = entrada.readObject();
-            if (!(leido instanceof Perfil[]) || ((Perfil[]) leido).length != perfiles.length){
-                throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PROGRESO);
-            }
-            Perfil[] leidos = (Perfil[]) leido;
-            perfiles[IZQUIERDO] = leidos[IZQUIERDO];
-            perfiles[DERECHO] = leidos[DERECHO];
-        } catch(IOException | ClassNotFoundException e){
-            throw new DOPOSoccerException(DOPOSoccerException.ERROR_AL_ABRIR_PROGRESO, e);
+    public void abrirProgreso(File archivo) throws DOPOSoccerException {
+        Object leido = Archivo.leer(archivo, DOPOSoccerException.ERROR_AL_ABRIR_PROGRESO);
+        if (!(leido instanceof Perfil[]) || ((Perfil[]) leido).length != perfiles.length) {
+            throw new DOPOSoccerException(DOPOSoccerException.ARCHIVO_NO_ES_PROGRESO);
         }
+        Perfil[] leidos = (Perfil[]) leido;
+        perfiles[IZQUIERDO] = leidos[IZQUIERDO];
+        perfiles[DERECHO] = leidos[DERECHO];
     }
 
-    private void entregarPuntos(){
-        if (partido.haTerminado() && !puntosEntregados){
+    private void entregarPuntos() {
+        if (partido.haTerminado() && !puntosEntregados) {
             perfiles[IZQUIERDO].sumarPuntos(getPuntos(IZQUIERDO));
             perfiles[DERECHO].sumarPuntos(getPuntos(DERECHO));
             puntosEntregados = true;

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PantallaPicadito.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">PantallaPicadito.java</span></div><h1>PantallaPicadito.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Locale;
+
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+import domain.DOPOSoccer;
+import domain.DOPOSoccerException;
+
+/**
+ * La pantalla &quot;Arma el picadito&quot;: cada jugador escoge su personaje y en el centro se escogen las
+ * reglas del partido.
+ */
+public class PantallaPicadito extends PanelConFondo {
+    private static final String JUGADOR_VS_JUGADOR = &quot;Jugador vs Jugador&quot;;
+    private static final String JUGADOR_VS_MAQUINA = &quot;Jugador vs Máquina&quot;;
+    private static final int CANTIDAD_INICIAL = 2;
+<span class="nc" id="L29">    private static final List&lt;String&gt; MODALIDADES = List.of(JUGADOR_VS_JUGADOR, JUGADOR_VS_MAQUINA);</span>
+<span class="nc" id="L30">    private static final List&lt;Lado&gt; LADOS = List.of(new Lado(DOPOSoccer.DERECHO, &quot;Derecha&quot;),</span>
+        new Lado(DOPOSoccer.IZQUIERDO, &quot;Izquierda&quot;));
+<span class="nc" id="L32">    private static final List&lt;Resolucion&gt; RESOLUCIONES = List.of(new Resolucion(800, 450),</span>
+        new Resolucion(1024, 576), new Resolucion(1280, 720));
+
+    private DOPOSoccerGUI ventana;
+    private TarjetaJugador jugador1;
+    private TarjetaJugador jugador2;
+    private Selector&lt;String&gt; modalidad;
+    private Selector&lt;String&gt; maquina;
+    private JLabel etiquetaMaquina;
+    private Selector&lt;Lado&gt; ladoMaquina;
+    private JLabel etiquetaLado;
+    private Selector&lt;String&gt; tipo;
+    private Selector&lt;Cantidad&gt; cantidad;
+    private Selector&lt;Resolucion&gt; resolucion;
+    private JLabel aviso;
+
+    /**
+     * Crea la pantalla.
+     *
+     * @param ventana la ventana principal del juego
+     */
+    public PantallaPicadito(DOPOSoccerGUI ventana) {
+<span class="nc" id="L54">        super(&quot;DSFondo.png&quot;, true);</span>
+<span class="nc" id="L55">        this.ventana = ventana;</span>
+<span class="nc" id="L56">        setLayout(new BorderLayout(0, 6));</span>
+<span class="nc" id="L57">        setBorder(BorderFactory.createEmptyBorder(10, 16, 16, 16));</span>
+<span class="nc" id="L58">        add(new Titulo(&quot;Arma el picadito&quot;), BorderLayout.NORTH);</span>
+
+<span class="nc" id="L60">        JPanel columnas = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L61">        columnas.setOpaque(false);</span>
+<span class="nc" id="L62">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L63">        c.fill = GridBagConstraints.BOTH;</span>
+<span class="nc" id="L64">        c.weighty = 1;</span>
+<span class="nc" id="L65">        c.insets = new Insets(0, 6, 0, 6);</span>
+<span class="nc" id="L66">        jugador1 = new TarjetaJugador(&quot;Jugador 1&quot;, 0, Estilo.CIAN, true, ventana, DOPOSoccer.IZQUIERDO);</span>
+<span class="nc" id="L67">        jugador2 = new TarjetaJugador(&quot;Jugador 2&quot;, 1, Estilo.ROSADO, false, ventana, DOPOSoccer.DERECHO);</span>
+<span class="nc" id="L68">        c.weightx = 1;</span>
+<span class="nc" id="L69">        columnas.add(jugador1, c);</span>
+<span class="nc" id="L70">        c.weightx = 1.25;</span>
+<span class="nc" id="L71">        columnas.add(prepararReglas(), c);</span>
+<span class="nc" id="L72">        c.weightx = 1;</span>
+<span class="nc" id="L73">        columnas.add(jugador2, c);</span>
+<span class="nc" id="L74">        add(columnas, BorderLayout.CENTER);</span>
+<span class="nc" id="L75">    }</span>
+
+    private JPanel prepararReglas() {
+<span class="nc" id="L78">        PanelNeon reglas = new PanelNeon(Estilo.AMARILLO);</span>
+<span class="nc" id="L79">        reglas.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L80">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L81">        c.gridx = 0;</span>
+<span class="nc" id="L82">        c.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L83">        c.weightx = 1;</span>
+<span class="nc" id="L84">        c.insets = new Insets(1, 0, 0, 0);</span>
+
+<span class="nc" id="L86">        modalidad = new Selector&lt;&gt;(MODALIDADES);</span>
+<span class="nc" id="L87">        maquina = new Selector&lt;&gt;(ventana.getJuego().getMaquinas());</span>
+<span class="nc" id="L88">        ladoMaquina = new Selector&lt;&gt;(LADOS);</span>
+<span class="nc" id="L89">        tipo = new Selector&lt;&gt;(ventana.getJuego().getTiposPartido());</span>
+<span class="nc" id="L90">        cantidad = new Selector&lt;&gt;(cantidadesDe(tipo.getValor()));</span>
+<span class="nc" id="L91">        resolucion = new Selector&lt;&gt;(RESOLUCIONES);</span>
+<span class="nc" id="L92">        seleccionarCantidadInicial();</span>
+<span class="nc" id="L93">        resolucion.seleccionar(RESOLUCIONES.get(2));</span>
+<span class="nc" id="L94">        modalidad.alCambiar(this::revisarModalidad);</span>
+<span class="nc" id="L95">        tipo.alCambiar(() -&gt; cantidad.setOpciones(cantidadesDe(tipo.getValor())));</span>
+
+<span class="nc" id="L97">        agregar(reglas, c, &quot;Modalidad&quot;, modalidad);</span>
+<span class="nc" id="L98">        etiquetaMaquina = agregar(reglas, c, &quot;Máquina&quot;, maquina);</span>
+<span class="nc" id="L99">        etiquetaLado = agregar(reglas, c, &quot;Lado de la máquina&quot;, ladoMaquina);</span>
+<span class="nc" id="L100">        agregar(reglas, c, &quot;Tipo de partido&quot;, tipo);</span>
+<span class="nc" id="L101">        agregar(reglas, c, &quot;¿Cuánto dura?&quot;, cantidad);</span>
+<span class="nc" id="L102">        agregar(reglas, c, &quot;Resolución&quot;, resolucion);</span>
+
+<span class="nc" id="L104">        aviso = new JLabel(&quot; &quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L105">        aviso.setFont(Estilo.NORMAL.deriveFont(12f));</span>
+<span class="nc" id="L106">        aviso.setForeground(new Color(255, 140, 140));</span>
+<span class="nc" id="L107">        reglas.add(aviso, c);</span>
+
+<span class="nc" id="L109">        BotonJuego aLaCancha = new BotonJuego(&quot;¡A la cancha!&quot;, Estilo.AMARILLO);</span>
+<span class="nc" id="L110">        aLaCancha.setPreferredSize(new Dimension(240, 50));</span>
+<span class="nc" id="L111">        aLaCancha.addActionListener(e -&gt; jugar());</span>
+<span class="nc" id="L112">        c.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L113">        reglas.add(aLaCancha, c);</span>
+
+<span class="nc" id="L115">        BotonJuego volver = new BotonJuego(&quot;Volver&quot;, Estilo.CIAN);</span>
+<span class="nc" id="L116">        volver.setPreferredSize(new Dimension(130, 34));</span>
+<span class="nc" id="L117">        volver.setFont(Estilo.BOTON.deriveFont(14f));</span>
+<span class="nc" id="L118">        volver.addActionListener(e -&gt; ventana.mostrar(DOPOSoccerGUI.MENU));</span>
+<span class="nc" id="L119">        reglas.add(volver, c);</span>
+<span class="nc" id="L120">        revisarModalidad();</span>
+<span class="nc" id="L121">        return reglas;</span>
+    }
+
+    private JLabel agregar(JPanel panel, GridBagConstraints c, String nombre, Selector&lt;?&gt; selector) {
+<span class="nc" id="L125">        JLabel etiqueta = new JLabel(nombre.toUpperCase(Locale.ROOT), SwingConstants.CENTER);</span>
+<span class="nc" id="L126">        etiqueta.setFont(Estilo.NORMAL.deriveFont(12f));</span>
+<span class="nc" id="L127">        etiqueta.setForeground(Estilo.CIAN);</span>
+<span class="nc" id="L128">        panel.add(etiqueta, c);</span>
+<span class="nc" id="L129">        panel.add(selector, c);</span>
+<span class="nc" id="L130">        return etiqueta;</span>
+    }
+
+    private void revisarModalidad() {
+<span class="nc" id="L134">        boolean contraMaquina = esContraMaquina();</span>
+<span class="nc" id="L135">        etiquetaMaquina.setVisible(contraMaquina);</span>
+<span class="nc" id="L136">        maquina.setVisible(contraMaquina);</span>
+<span class="nc" id="L137">        etiquetaLado.setVisible(contraMaquina);</span>
+<span class="nc" id="L138">        ladoMaquina.setVisible(contraMaquina);</span>
+<span class="nc" id="L139">        revalidate();</span>
+<span class="nc" id="L140">        repaint();</span>
+<span class="nc" id="L141">    }</span>
+
+    private boolean esContraMaquina() {
+<span class="nc" id="L144">        return JUGADOR_VS_MAQUINA.equals(modalidad.getValor());</span>
+    }
+
+    private void seleccionarCantidadInicial() {
+<span class="nc bnc" id="L148" title="All 2 branches missed.">        for (Cantidad opcion : cantidadesDe(tipo.getValor())) {</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">            if (opcion.valor() == CANTIDAD_INICIAL) {</span>
+<span class="nc" id="L150">                cantidad.seleccionar(opcion);</span>
+            }
+<span class="nc" id="L152">        }</span>
+<span class="nc" id="L153">    }</span>
+
+    private List&lt;Cantidad&gt; cantidadesDe(String tipoPartido) {
+<span class="nc" id="L156">        List&lt;Cantidad&gt; cantidades = new ArrayList&lt;&gt;();</span>
+        try {
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            for (int valor : ventana.getJuego().getCantidades(tipoPartido)) {</span>
+<span class="nc" id="L159">                cantidades.add(new Cantidad(valor, ventana.getJuego().describirCantidad(tipoPartido, valor)));</span>
+<span class="nc" id="L160">            }</span>
+<span class="nc" id="L161">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L162">            Log.record(e);</span>
+<span class="nc" id="L163">        }</span>
+<span class="nc" id="L164">        return cantidades;</span>
+    }
+
+    private void jugar() {
+<span class="nc" id="L168">        ConfiguracionPartido configuracion = ventana.getConfiguracion();</span>
+<span class="nc" id="L169">        configuracion.conPersonajes(jugador1.getPersonaje(), jugador2.getPersonaje()).conResolucion(resolucion.getValor().ancho(), resolucion.getValor().alto());</span>
+<span class="nc" id="L170">        configuracion.conTipo(tipo.getValor(), cantidad.getValor().valor());</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        if (esContraMaquina()) {</span>
+<span class="nc" id="L172">            configuracion.conMaquina(ladoMaquina.getValor().valor(), maquina.getValor());</span>
+        } else {
+<span class="nc" id="L174">            configuracion.sinMaquina();</span>
+        }
+        try {
+<span class="nc" id="L177">            ventana.iniciarPartido();</span>
+<span class="nc" id="L178">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L179">            aviso.setText(e.getMessage());</span>
+<span class="nc" id="L180">            Log.record(e);</span>
+<span class="nc" id="L181">        }</span>
+<span class="nc" id="L182">    }</span>
+
+    /** Una cantidad con el texto que se muestra, por ejemplo &quot;2 minutos&quot;. */
+<span class="nc" id="L185">    private record Cantidad(int valor, String texto) {</span>
+        @Override
+        public String toString() {
+<span class="nc" id="L188">            return texto;</span>
+        }
+    }
+
+    /** El lado de la cancha donde juega la máquina. */
+<span class="nc" id="L193">    private record Lado(int valor, String nombre) {</span>
+        @Override
+        public String toString() {
+<span class="nc" id="L196">            return nombre;</span>
+        }
+    }
+
+<span class="nc" id="L200">    private record Resolucion(int ancho, int alto) {</span>
+        @Override
+        public String toString() {
+<span class="nc" id="L203">            return ancho + &quot; x &quot; + alto;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

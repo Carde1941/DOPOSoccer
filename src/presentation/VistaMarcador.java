@@ -6,6 +6,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.Locale;
 
 import domain.DOPOSoccer;
 import domain.DOPOSoccerException;
@@ -27,7 +28,6 @@ public class VistaMarcador implements Vista {
     private static final int MARGEN = 16;
     private static final int ALTO = 114;
     private static final Font ESTADO = Estilo.NORMAL.deriveFont(14f);
-    private static final String SIN_EFECTO = "Ninguno";
 
     @Override
     public void dibujar(Graphics2D g2, DOPOSoccer juego) {
@@ -44,7 +44,7 @@ public class VistaMarcador implements Vista {
         boolean izquierdo = lado == DOPOSoccer.IZQUIERDO;
         g2.setFont(NOMBRE);
         g2.setColor(Estilo.TEXTO);
-        String nombre = personaje.toUpperCase();
+        String nombre = personaje.toUpperCase(Locale.ROOT);
         int anchoNombre = g2.getFontMetrics().stringWidth(nombre);
         g2.drawString(nombre, izquierdo ? x + 18 : x + ANCHO_LADO - 18 - anchoNombre, MARGEN + 34);
         dibujarEstado(g2, juego, lado, personaje, izquierdo ? x + ANCHO_LADO - 18 : x + 18, izquierdo);
@@ -80,11 +80,11 @@ public class VistaMarcador implements Vista {
         if (juego.estaAturdido(lado)) {
             texto = "ATURDIDO";
             color = Estilo.PELIGRO;
-        } else if (!efecto.equals(SIN_EFECTO)) {
-            texto = efecto.toUpperCase();
+        } else if (juego.tieneEfecto(lado)) {
+            texto = efecto.toUpperCase(Locale.ROOT);
             color = Estilo.PELIGRO;
         } else if (juego.tieneAura(lado)) {
-            texto = "¡" + nombrePoder(juego, personaje).toUpperCase() + "!";
+            texto = "¡" + nombrePoder(juego, personaje).toUpperCase(Locale.ROOT) + "!";
             color = Apariencia.aura(personaje);
         } else if (juego.getProgresoPoder(lado) >= 1) {
             texto = juego.usaTeclado(lado) ? "PODER LISTO (" + teclaPoder(lado) + ")" : "PODER LISTO";
@@ -115,7 +115,7 @@ public class VistaMarcador implements Vista {
         caja(g2, x, MARGEN, ANCHO_CENTRO, ALTO, Estilo.AMARILLO);
         String marcador = juego.getGoles(DOPOSoccer.IZQUIERDO) + " - " + juego.getGoles(DOPOSoccer.DERECHO);
         centrado(g2, marcador, GOLES, Estilo.AMARILLO, x, ANCHO_CENTRO, MARGEN + 56);
-        centrado(g2, juego.getInformacion().toUpperCase(), INFO, Estilo.TEXTO, x, ANCHO_CENTRO, MARGEN + 84);
+        centrado(g2, juego.getInformacion().toUpperCase(Locale.ROOT), INFO, Estilo.TEXTO, x, ANCHO_CENTRO, MARGEN + 84);
     }
 
     private void barra(Graphics2D g2, int x, int y, int ancho, int alto, double progreso, Color color,

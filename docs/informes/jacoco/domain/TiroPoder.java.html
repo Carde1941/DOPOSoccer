@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TiroPoder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">TiroPoder.java</span></div><h1>TiroPoder.java</h1><pre class="source lang-java linenums">package domain;
+
+/**
+ * Lo que lleva el balón después de un tiro de poder: quién lo lanzó, cuánto
+ * daño hace y qué efecto
+ * deja. Dura unos segundos o hasta que golpee a alguien.
+ */
+public class TiroPoder implements Poder {
+    private static final long serialVersionUID = 1L;
+    private static final double DURACION = 2.5;
+    private Jugador lanzador;
+    private double dano;
+    private Efecto efecto;
+    private double factorGravedad;
+    private double segundosRestantes;
+
+    /**
+     * Crea el tiro de poder.
+     *
+     * @param lanzador       quien lanzó el poder
+     * @param dano           cuánta vida le quita
+     * @param efecto         lo que le pasa al rival si lo golpea
+     * @param factorGravedad cuánto le afecta la gravedad al balón mientras dura
+     */
+<span class="fc" id="L25">    public TiroPoder(Jugador lanzador, double dano, Efecto efecto, double factorGravedad) {</span>
+<span class="fc" id="L26">        this.lanzador = lanzador;</span>
+<span class="fc" id="L27">        this.dano = dano;</span>
+<span class="fc" id="L28">        this.efecto = efecto;</span>
+<span class="fc" id="L29">        this.factorGravedad = factorGravedad;</span>
+<span class="fc" id="L30">        segundosRestantes = DURACION;</span>
+<span class="fc" id="L31">    }</span>
+
+    /**
+     * Descuenta el tiempo que le queda.
+     *
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     */
+    @Override
+    public void actualizar(double segundos) {
+<span class="fc" id="L40">        segundosRestantes = Math.max(segundosRestantes - segundos, 0);</span>
+<span class="fc" id="L41">    }</span>
+
+    /**
+     * Dice si el poder ya se acabó.
+     *
+     * @return true si se acabó
+     */
+    @Override
+    public boolean haTerminado() {
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        return segundosRestantes == 0;</span>
+    }
+
+    /**
+     * Dice si el poder lo lanzó ese jugador.
+     *
+     * @param jugador el jugador
+     * @return true si es suyo
+     */
+    @Override
+    public boolean esDe(Jugador jugador) {
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        return lanzador == jugador;</span>
+    }
+
+    /**
+     * Cuánto le afecta la gravedad al balón mientras dura.
+     *
+     * @return 1 si cae normal, 0 si va recto
+     */
+    @Override
+    public double getFactorGravedad() {
+<span class="fc" id="L71">        return factorGravedad;</span>
+    }
+
+    /**
+     * Es un poder de verdad.
+     *
+     * @return true
+     */
+    @Override
+    public boolean estaActivo() {
+<span class="fc" id="L81">        return true;</span>
+    }
+
+    /**
+     * Le quita la vida al jugador golpeado y le deja el efecto.
+     *
+     * @param afectado el jugador que golpeó el balón
+     * @param partido  el partido donde pasa
+     */
+    @Override
+    public void golpear(Jugador afectado, Partido partido) {
+<span class="fc" id="L92">        afectado.recibirDano(dano);</span>
+<span class="fc" id="L93">        afectado.aplicarEfecto(efecto, partido);</span>
+<span class="fc" id="L94">    }</span>
+
+    /**
+     * El nombre del personaje que lanzó el poder.
+     *
+     * @return el nombre, por ejemplo &quot;Camerún&quot;
+     */
+    @Override
+    public String getNombreLanzador() {
+<span class="nc" id="L103">        return lanzador.getPersonaje().getNombre();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Maquina.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Maquina.java</span></div><h1>Maquina.java</h1><pre class="source lang-java linenums">package domain;
+
+/**
+ * Lo que tienen en común las máquinas: cada cierto tiempo miran el partido y
+ * deciden qué hacer. Cada máquina define su forma de jugar en jugar y, si
+ * quiere, cada cuánto decide.
+ */
+<span class="fc" id="L8">public abstract class Maquina implements Controlador {</span>
+    private static final long serialVersionUID = 1L;
+    private static final double SEGUNDOS_POR_DECISION = 0.1;
+    private static final double TOLERANCIA = 10;
+    private static final double DISTANCIA_DETRAS = 50;
+    private static final double ALCANCE = 90;
+    private double espera;
+
+    /**
+     * Espera a que pase el tiempo entre decisiones y, cuando toca, juega.
+     *
+     * @param propio   el jugador que se está controlando
+     * @param partido  el partido que se está jugando
+     * @param segundos cuánto tiempo pasó desde la última vez, en segundos
+     */
+    @Override
+    public void decidir(Jugador propio, Partido partido, double segundos) {
+<span class="fc" id="L25">        espera -= segundos;</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        if (espera &gt; 0) {</span>
+<span class="nc" id="L27">            return;</span>
+        }
+<span class="fc" id="L29">        espera = getSegundosPorDecision();</span>
+<span class="fc" id="L30">        jugar(propio, partido);</span>
+<span class="fc" id="L31">    }</span>
+
+    @Override
+    public boolean usaTeclado() {
+<span class="fc" id="L35">        return false;</span>
+    }
+
+    /**
+     * Lo que hace la máquina cada vez que le toca decidir.
+     *
+     * @param propio  el jugador que se está controlando
+     * @param partido el partido que se está jugando
+     */
+    protected abstract void jugar(Jugador propio, Partido partido);
+
+    /**
+     * Se pone detrás del balón, mirando al arco rival, y lo patea si lo tiene
+     * cerca.
+     *
+     * @param propio  el jugador que se está controlando
+     * @param partido el partido que se está jugando
+     */
+    protected void atacar(Jugador propio, Partido partido) {
+<span class="fc" id="L54">        Balon balon = partido.getBalon();</span>
+<span class="fc" id="L55">        irHacia(propio, balon.getX() - partido.sentidoDeAtaque(propio) * DISTANCIA_DETRAS);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (tieneCerca(propio, balon)) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (balon.getY() &lt; propio.getY()) {</span>
+<span class="fc" id="L58">                propio.saltar();</span>
+            } else {
+<span class="fc" id="L60">                propio.patear();</span>
+            }
+        }
+<span class="fc" id="L63">    }</span>
+
+    /**
+     * Camina hasta un punto de la cancha y se queda quieta al llegar.
+     *
+     * @param propio el jugador que se está controlando
+     * @param x      el punto al que tiene que llegar
+     */
+    protected void irHacia(Jugador propio, double x) {
+<span class="fc" id="L72">        double centro = centroDe(propio);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (x &lt; centro - TOLERANCIA) {</span>
+<span class="fc" id="L74">            propio.moverIzquierda();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        } else if (x &gt; centro + TOLERANCIA) {</span>
+<span class="fc" id="L76">            propio.moverDerecha();</span>
+        } else {
+<span class="fc" id="L78">            propio.detenerse();</span>
+        }
+<span class="fc" id="L80">    }</span>
+
+    /**
+     * Dice si el balón está en la mitad de la cancha del jugador.
+     *
+     * @param propio  el jugador que se está controlando
+     * @param partido el partido que se está jugando
+     * @return true si está en su mitad
+     */
+    protected boolean balonEnSuMitad(Jugador propio, Partido partido) {
+<span class="fc" id="L90">        double mitad = partido.getCancha().getAncho() / 2;</span>
+<span class="fc" id="L91">        double balonX = partido.getBalon().getX();</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        if (partido.sentidoDeAtaque(propio) == 1) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            return balonX &lt; mitad;</span>
+        }
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        return balonX &gt; mitad;</span>
+    }
+
+    /**
+     * El centro de un jugador, de izquierda a derecha.
+     *
+     * @param jugador el jugador
+     * @return la posición del centro
+     */
+    protected double centroDe(Jugador jugador) {
+<span class="fc" id="L105">        return jugador.getX() + jugador.getAncho() / 2;</span>
+    }
+
+    /**
+     * Cada cuánto decide la máquina. Por defecto es cada décima de segundo; una
+     * máquina puede cambiarlo.
+     *
+     * @return los segundos que pasan entre una decisión y otra
+     */
+    protected double getSegundosPorDecision(){
+<span class="fc" id="L115">        return SEGUNDOS_POR_DECISION;</span>
+    }
+
+    private boolean tieneCerca(Jugador propio, Balon balon) {
+<span class="pc bpc" id="L119" title="1 of 4 branches missed.">        return Math.abs(centroDe(propio) - balon.getX()) &lt; ALCANCE &amp;&amp; balon.getY() &gt; propio.getY() - ALCANCE;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

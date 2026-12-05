@@ -1,11 +1,14 @@
 package domain;
+
 import java.io.*;
 
 /**
- * La cancha: su tamaño, el suelo, la gravedad, los arcos y cómo se frena el balón en el piso y en el
+ * La cancha: su tamaño, el suelo, la gravedad, los arcos y cómo se frena el
+ * balón en el piso y en el
  * aire.
  */
-public class Cancha implements Serializable{
+public class Cancha implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static final double ANCHO = 1280;
     private static final double ALTO = 720;
     private static final double SUELO = 640;
@@ -19,7 +22,7 @@ public class Cancha implements Serializable{
     private final Friccion friccionAire;
 
     /** Crea la cancha normal: el césped frena el balón y el aire no lo frena. */
-    public Cancha(){
+    public Cancha() {
         this(new FriccionConstante(DESACELERACION_CESPED), new SinFriccion());
     }
 
@@ -27,9 +30,9 @@ public class Cancha implements Serializable{
      * Crea una cancha escogiendo cómo se frena el balón.
      *
      * @param friccionSuelo cómo se frena el balón cuando va por el suelo
-     * @param friccionAire cómo se frena el balón cuando va por el aire
+     * @param friccionAire  cómo se frena el balón cuando va por el aire
      */
-    public Cancha(Friccion friccionSuelo, Friccion friccionAire){
+    public Cancha(Friccion friccionSuelo, Friccion friccionAire) {
         this.friccionSuelo = friccionSuelo;
         this.friccionAire = friccionAire;
     }
@@ -40,7 +43,7 @@ public class Cancha implements Serializable{
      * @param balon el balón
      * @return true si es gol en ese arco
      */
-    public boolean entroEnArcoIzquierdo(Balon balon){
+    public boolean entroEnArcoIzquierdo(Balon balon) {
         return balon.getX() + balon.getRadio() < ARCO_ANCHO && balon.getY() > SUELO - ARCO_ALTO;
     }
 
@@ -50,7 +53,7 @@ public class Cancha implements Serializable{
      * @param balon el balón
      * @return true si es gol en ese arco
      */
-    public boolean entroEnArcoDerecho(Balon balon){
+    public boolean entroEnArcoDerecho(Balon balon) {
         return balon.getX() - balon.getRadio() > ANCHO - ARCO_ANCHO && balon.getY() > SUELO - ARCO_ALTO;
     }
 
@@ -59,8 +62,8 @@ public class Cancha implements Serializable{
      *
      * @param balon el balón
      */
-    public void rebotarEnTravesanos(Balon balon){
-        double y = SUELO - ARCO_ALTO - GROSOR_TRAVESANO/2;
+    public void rebotarEnTravesanos(Balon balon) {
+        double y = SUELO - ARCO_ALTO - GROSOR_TRAVESANO / 2;
         balon.rebotarEn(0, y, ARCO_ANCHO, GROSOR_TRAVESANO);
         balon.rebotarEn(ANCHO - ARCO_ANCHO, y, ARCO_ANCHO, GROSOR_TRAVESANO);
     }
@@ -70,7 +73,7 @@ public class Cancha implements Serializable{
      *
      * @return el ancho en píxeles
      */
-    public double getAncho(){
+    public double getAncho() {
         return ANCHO;
     }
 
@@ -79,7 +82,7 @@ public class Cancha implements Serializable{
      *
      * @return el alto en píxeles
      */
-    public double getAlto(){
+    public double getAlto() {
         return ALTO;
     }
 
@@ -88,7 +91,7 @@ public class Cancha implements Serializable{
      *
      * @return la posición del suelo, de arriba hacia abajo
      */
-    public double getSuelo(){
+    public double getSuelo() {
         return SUELO;
     }
 
@@ -97,7 +100,7 @@ public class Cancha implements Serializable{
      *
      * @return la gravedad
      */
-    public double getGravedad(){
+    public double getGravedad() {
         return GRAVEDAD;
     }
 
@@ -106,7 +109,7 @@ public class Cancha implements Serializable{
      *
      * @return el alto de cada arco
      */
-    public double getArcoAlto(){
+    public double getArcoAlto() {
         return ARCO_ALTO;
     }
 
@@ -115,7 +118,7 @@ public class Cancha implements Serializable{
      *
      * @return el ancho de cada arco
      */
-    public double getArcoAncho(){
+    public double getArcoAncho() {
         return ARCO_ANCHO;
     }
 
@@ -124,7 +127,7 @@ public class Cancha implements Serializable{
      *
      * @return la fricción del suelo
      */
-    public Friccion getFriccionSuelo(){
+    public Friccion getFriccionSuelo() {
         return friccionSuelo;
     }
 
@@ -133,7 +136,7 @@ public class Cancha implements Serializable{
      *
      * @return la fricción del aire
      */
-    public Friccion getFriccionAire(){
+    public Friccion getFriccionAire() {
         return friccionAire;
     }
 }

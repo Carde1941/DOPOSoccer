@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Cancha.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Cancha.java</span></div><h1>Cancha.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.*;
+
+/**
+ * La cancha: su tamaño, el suelo, la gravedad, los arcos y cómo se frena el
+ * balón en el piso y en el
+ * aire.
+ */
+public class Cancha implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private static final double ANCHO = 1280;
+    private static final double ALTO = 720;
+    private static final double SUELO = 640;
+    private static final double GRAVEDAD = 1500;
+    private static final double ARCO_ANCHO = 90;
+    private static final double ARCO_ALTO = 220;
+    private static final double GROSOR_TRAVESANO = 10;
+    private static final double DESACELERACION_CESPED = 400;
+
+    private final Friccion friccionSuelo;
+    private final Friccion friccionAire;
+
+    /** Crea la cancha normal: el césped frena el balón y el aire no lo frena. */
+    public Cancha() {
+<span class="fc" id="L26">        this(new FriccionConstante(DESACELERACION_CESPED), new SinFriccion());</span>
+<span class="fc" id="L27">    }</span>
+
+    /**
+     * Crea una cancha escogiendo cómo se frena el balón.
+     *
+     * @param friccionSuelo cómo se frena el balón cuando va por el suelo
+     * @param friccionAire  cómo se frena el balón cuando va por el aire
+     */
+<span class="fc" id="L35">    public Cancha(Friccion friccionSuelo, Friccion friccionAire) {</span>
+<span class="fc" id="L36">        this.friccionSuelo = friccionSuelo;</span>
+<span class="fc" id="L37">        this.friccionAire = friccionAire;</span>
+<span class="fc" id="L38">    }</span>
+
+    /**
+     * Dice si el balón entró completo al arco de la izquierda.
+     *
+     * @param balon el balón
+     * @return true si es gol en ese arco
+     */
+    public boolean entroEnArcoIzquierdo(Balon balon) {
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        return balon.getX() + balon.getRadio() &lt; ARCO_ANCHO &amp;&amp; balon.getY() &gt; SUELO - ARCO_ALTO;</span>
+    }
+
+    /**
+     * Dice si el balón entró completo al arco de la derecha.
+     *
+     * @param balon el balón
+     * @return true si es gol en ese arco
+     */
+    public boolean entroEnArcoDerecho(Balon balon) {
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        return balon.getX() - balon.getRadio() &gt; ANCHO - ARCO_ANCHO &amp;&amp; balon.getY() &gt; SUELO - ARCO_ALTO;</span>
+    }
+
+    /**
+     * Hace rebotar el balón si pega en el travesaño de alguno de los dos arcos.
+     *
+     * @param balon el balón
+     */
+    public void rebotarEnTravesanos(Balon balon) {
+<span class="fc" id="L66">        double y = SUELO - ARCO_ALTO - GROSOR_TRAVESANO / 2;</span>
+<span class="fc" id="L67">        balon.rebotarEn(0, y, ARCO_ANCHO, GROSOR_TRAVESANO);</span>
+<span class="fc" id="L68">        balon.rebotarEn(ANCHO - ARCO_ANCHO, y, ARCO_ANCHO, GROSOR_TRAVESANO);</span>
+<span class="fc" id="L69">    }</span>
+
+    /**
+     * El ancho de la cancha.
+     *
+     * @return el ancho en píxeles
+     */
+    public double getAncho() {
+<span class="fc" id="L77">        return ANCHO;</span>
+    }
+
+    /**
+     * El alto de la cancha.
+     *
+     * @return el alto en píxeles
+     */
+    public double getAlto() {
+<span class="fc" id="L86">        return ALTO;</span>
+    }
+
+    /**
+     * A qué altura está el suelo.
+     *
+     * @return la posición del suelo, de arriba hacia abajo
+     */
+    public double getSuelo() {
+<span class="fc" id="L95">        return SUELO;</span>
+    }
+
+    /**
+     * Qué tan fuerte jala la gravedad hacia abajo.
+     *
+     * @return la gravedad
+     */
+    public double getGravedad() {
+<span class="fc" id="L104">        return GRAVEDAD;</span>
+    }
+
+    /**
+     * El alto de los arcos.
+     *
+     * @return el alto de cada arco
+     */
+    public double getArcoAlto() {
+<span class="fc" id="L113">        return ARCO_ALTO;</span>
+    }
+
+    /**
+     * El ancho de los arcos.
+     *
+     * @return el ancho de cada arco
+     */
+    public double getArcoAncho() {
+<span class="fc" id="L122">        return ARCO_ANCHO;</span>
+    }
+
+    /**
+     * Cómo se frena el balón en el suelo.
+     *
+     * @return la fricción del suelo
+     */
+    public Friccion getFriccionSuelo() {
+<span class="fc" id="L131">        return friccionSuelo;</span>
+    }
+
+    /**
+     * Cómo se frena el balón en el aire.
+     *
+     * @return la fricción del aire
+     */
+    public Friccion getFriccionAire() {
+<span class="fc" id="L140">        return friccionAire;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -9,6 +9,7 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Locale;
 
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -45,7 +46,7 @@ public class DialogoPoder extends JDialog {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.insets = new Insets(3, 8, 3, 8);
 
-        panel.add(texto(juego.getNombrePoder(personaje).toUpperCase(), Estilo.BOTON.deriveFont(24f), Estilo.AMARILLO), c);
+        panel.add(texto(juego.getNombrePoder(personaje).toUpperCase(Locale.ROOT), Estilo.BOTON.deriveFont(24f), Estilo.AMARILLO), c);
         panel.add(texto(personaje, Estilo.NORMAL, Estilo.TEXTO), c);
         agregar(panel, c, "Cómo sale el tiro", juego.getDescripcionTiro(personaje));
         agregar(panel, c, "Efecto si golpea al rival", juego.getDescripcionEfecto(personaje));
@@ -66,7 +67,7 @@ public class DialogoPoder extends JDialog {
     }
 
     private void agregar(PanelNeon panel, GridBagConstraints c, String titulo, String valor) {
-        panel.add(texto(titulo.toUpperCase(), Estilo.NORMAL.deriveFont(12f), Estilo.CIAN), c);
+        panel.add(texto(titulo.toUpperCase(Locale.ROOT), Estilo.NORMAL.deriveFont(12f), Estilo.CIAN), c);
         String html = "<html><div style='width:260px;text-align:center'>" + valor + "</div></html>";
         panel.add(texto(html, Estilo.NORMAL.deriveFont(14f), Estilo.TEXTO), c);
     }

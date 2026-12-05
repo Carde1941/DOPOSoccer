@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DialogoMejoras.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">presentation</a> &gt; <span class="el_source">DialogoMejoras.java</span></div><h1>DialogoMejoras.java</h1><pre class="source lang-java linenums">package presentation;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Locale;
+
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+
+import domain.DOPOSoccer;
+import domain.DOPOSoccerException;
+
+/** Ventana para gastar los puntos de un jugador subiendo sus estadísticas. */
+public class DialogoMejoras extends JDialog {
+    private DOPOSoccerGUI ventana;
+    private int lado;
+    private JLabel puntos;
+    private JLabel aviso;
+<span class="nc" id="L30">    private Map&lt;String, JLabel&gt; niveles = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L31">    private Map&lt;String, BotonJuego&gt; botones = new LinkedHashMap&lt;&gt;();</span>
+
+    /**
+     * Crea la ventana.
+     *
+     * @param origen desde dónde se abre la ventana, para que salga encima
+     * @param ventana la ventana principal del juego
+     * @param lado el lado del jugador: DOPOSoccer.IZQUIERDO o DOPOSoccer.DERECHO
+     * @param titulo el nombre del jugador, por ejemplo &quot;Jugador 1&quot;
+     * @param color el color del jugador en la pantalla
+     */
+    public DialogoMejoras(Component origen, DOPOSoccerGUI ventana, int lado, String titulo, Color color) {
+<span class="nc" id="L43">        super(SwingUtilities.getWindowAncestor(origen), &quot;Mejoras&quot;, Dialog.ModalityType.APPLICATION_MODAL);</span>
+<span class="nc" id="L44">        this.ventana = ventana;</span>
+<span class="nc" id="L45">        this.lado = lado;</span>
+<span class="nc" id="L46">        setUndecorated(true);</span>
+<span class="nc" id="L47">        setBackground(new Color(0, 0, 0, 0));</span>
+
+<span class="nc" id="L49">        PanelNeon panel = new PanelNeon(color);</span>
+<span class="nc" id="L50">        panel.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L51">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L52">        c.insets = new Insets(4, 8, 4, 8);</span>
+<span class="nc" id="L53">        c.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L54">        c.gridx = 0;</span>
+<span class="nc" id="L55">        c.gridy = 0;</span>
+<span class="nc" id="L56">        c.gridwidth = 3;</span>
+<span class="nc" id="L57">        panel.add(texto(&quot;MEJORAS · &quot; + titulo.toUpperCase(Locale.ROOT), Estilo.BOTON.deriveFont(22f), Estilo.AMARILLO), c);</span>
+<span class="nc" id="L58">        c.gridy++;</span>
+<span class="nc" id="L59">        puntos = texto(&quot;&quot;, Estilo.NORMAL, Estilo.TEXTO);</span>
+<span class="nc" id="L60">        panel.add(puntos, c);</span>
+
+<span class="nc" id="L62">        c.gridwidth = 1;</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        for (String estadistica : ventana.getJuego().getEstadisticas()) {</span>
+<span class="nc" id="L64">            c.gridy++;</span>
+<span class="nc" id="L65">            c.gridx = 0;</span>
+<span class="nc" id="L66">            panel.add(texto(estadistica.toUpperCase(Locale.ROOT), Estilo.NORMAL, Estilo.CIAN), c);</span>
+<span class="nc" id="L67">            c.gridx = 1;</span>
+<span class="nc" id="L68">            JLabel nivel = texto(&quot;&quot;, Estilo.NORMAL, Estilo.TEXTO);</span>
+<span class="nc" id="L69">            niveles.put(estadistica, nivel);</span>
+<span class="nc" id="L70">            panel.add(nivel, c);</span>
+<span class="nc" id="L71">            c.gridx = 2;</span>
+<span class="nc" id="L72">            BotonJuego mejorar = new BotonJuego(&quot;&quot;, color);</span>
+<span class="nc" id="L73">            mejorar.setFont(Estilo.BOTON.deriveFont(13f));</span>
+<span class="nc" id="L74">            mejorar.setPreferredSize(new Dimension(170, 34));</span>
+<span class="nc" id="L75">            mejorar.addActionListener(e -&gt; mejorar(estadistica));</span>
+<span class="nc" id="L76">            botones.put(estadistica, mejorar);</span>
+<span class="nc" id="L77">            panel.add(mejorar, c);</span>
+<span class="nc" id="L78">        }</span>
+
+<span class="nc" id="L80">        c.gridx = 0;</span>
+<span class="nc" id="L81">        c.gridy++;</span>
+<span class="nc" id="L82">        c.gridwidth = 3;</span>
+<span class="nc" id="L83">        aviso = texto(&quot; &quot;, Estilo.NORMAL.deriveFont(12f), new Color(255, 140, 140));</span>
+<span class="nc" id="L84">        panel.add(aviso, c);</span>
+<span class="nc" id="L85">        c.gridy++;</span>
+<span class="nc" id="L86">        c.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L87">        BotonJuego listo = new BotonJuego(&quot;Listo&quot;, color);</span>
+<span class="nc" id="L88">        listo.setFont(Estilo.BOTON.deriveFont(14f));</span>
+<span class="nc" id="L89">        listo.setPreferredSize(new Dimension(150, 36));</span>
+<span class="nc" id="L90">        listo.addActionListener(e -&gt; dispose());</span>
+<span class="nc" id="L91">        panel.add(listo, c);</span>
+
+<span class="nc" id="L93">        getContentPane().add(panel, BorderLayout.CENTER);</span>
+<span class="nc" id="L94">        actualizar();</span>
+<span class="nc" id="L95">        pack();</span>
+<span class="nc" id="L96">        setLocationRelativeTo(origen);</span>
+<span class="nc" id="L97">    }</span>
+
+    private void mejorar(String estadistica) {
+        try {
+<span class="nc" id="L101">            ventana.getJuego().mejorar(lado, estadistica);</span>
+<span class="nc" id="L102">            ventana.guardarProgreso();</span>
+<span class="nc" id="L103">            aviso.setText(&quot; &quot;);</span>
+<span class="nc" id="L104">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L105">            aviso.setText(e.getMessage());</span>
+<span class="nc" id="L106">            Log.record(e);</span>
+<span class="nc" id="L107">        }</span>
+<span class="nc" id="L108">        actualizar();</span>
+<span class="nc" id="L109">    }</span>
+
+    private void actualizar() {
+<span class="nc" id="L112">        DOPOSoccer juego = ventana.getJuego();</span>
+<span class="nc" id="L113">        puntos.setText(&quot;Puntos disponibles: &quot; + juego.getPuntosAcumulados(lado));</span>
+        try {
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            for (String estadistica : niveles.keySet()) {</span>
+<span class="nc" id="L116">                niveles.get(estadistica).setText(&quot;Nivel &quot; + juego.getNivel(lado, estadistica) + &quot; / 10&quot;);</span>
+<span class="nc" id="L117">                BotonJuego boton = botones.get(estadistica);</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">                if (juego.estaAlMaximo(lado, estadistica)) {</span>
+<span class="nc" id="L119">                    boton.setText(&quot;MÁXIMO&quot;);</span>
+<span class="nc" id="L120">                    boton.setEnabled(false);</span>
+                } else {
+<span class="nc" id="L122">                    boton.setText(&quot;+1 · &quot; + juego.getPrecioMejora(lado, estadistica) + &quot; PTS&quot;);</span>
+                }
+<span class="nc" id="L124">            }</span>
+<span class="nc" id="L125">        } catch (DOPOSoccerException e) {</span>
+<span class="nc" id="L126">            aviso.setText(e.getMessage());</span>
+<span class="nc" id="L127">            Log.record(e);</span>
+<span class="nc" id="L128">        }</span>
+<span class="nc" id="L129">    }</span>
+
+    private static JLabel texto(String contenido, Font fuente, Color color) {
+<span class="nc" id="L132">        JLabel l = new JLabel(contenido, SwingConstants.CENTER);</span>
+<span class="nc" id="L133">        l.setFont(fuente);</span>
+<span class="nc" id="L134">        l.setForeground(color);</span>
+<span class="nc" id="L135">        return l;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

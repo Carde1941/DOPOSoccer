@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Estadisticas.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">doposoccer-informes</a> &gt; <a href="index.source.html" class="el_package">domain</a> &gt; <span class="el_source">Estadisticas.java</span></div><h1>Estadisticas.java</h1><pre class="source lang-java linenums">package domain;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Los niveles de un jugador en Speed, Kick, Jump y Survival, del 1 al 10. Cada
+ * nivel le suma un 10 % a
+ * la velocidad, la patada, el salto o la vida.
+ */
+public class Estadisticas implements Serializable {
+    private static final long serialVersionUID = 1L;
+    /** Velocidad para caminar. */
+    public static final String SPEED = &quot;Speed&quot;;
+    /** Fuerza de la patada y daño del poder. */
+    public static final String KICK = &quot;Kick&quot;;
+    /** Altura del salto. */
+    public static final String JUMP = &quot;Jump&quot;;
+    /** Vida máxima. */
+    public static final String SURVIVAL = &quot;Survival&quot;;
+    private static final int MINIMO = 1;
+    private static final int MAXIMO = 10;
+<span class="fc" id="L26">    private final Map&lt;String, Integer&gt; niveles = new LinkedHashMap&lt;&gt;();</span>
+
+    /** Crea las estadísticas con todo en nivel 1. */
+<span class="fc" id="L29">    public Estadisticas() {</span>
+<span class="fc" id="L30">        niveles.put(SPEED, MINIMO);</span>
+<span class="fc" id="L31">        niveles.put(KICK, MINIMO);</span>
+<span class="fc" id="L32">        niveles.put(JUMP, MINIMO);</span>
+<span class="fc" id="L33">        niveles.put(SURVIVAL, MINIMO);</span>
+<span class="fc" id="L34">    }</span>
+
+    /**
+     * Por cuánto se multiplica la velocidad para caminar.
+     *
+     * @return 1.0 en nivel 1, 1.1 en nivel 2, y así
+     */
+    public double multiplicadorSpeed() {
+<span class="fc" id="L42">        return multiplicador(SPEED);</span>
+    }
+
+    /**
+     * Por cuánto se multiplica la altura del salto.
+     *
+     * @return 1.0 en nivel 1, 1.1 en nivel 2, y así
+     */
+    public double multiplicadorJump() {
+<span class="fc" id="L51">        return multiplicador(JUMP);</span>
+    }
+
+    /**
+     * Por cuánto se multiplican la fuerza y el daño de las patadas.
+     *
+     * @return 1.0 en nivel 1, 1.1 en nivel 2, y así
+     */
+    public double multiplicadorKick() {
+<span class="fc" id="L60">        return multiplicador(KICK);</span>
+    }
+
+    /**
+     * La vida con la que arranca el jugador.
+     *
+     * @return 100 en nivel 1, y un 10 % más por cada nivel de Survival
+     */
+    public double vidaMaxima() {
+<span class="fc" id="L69">        return 100 * multiplicador(SURVIVAL);</span>
+    }
+
+    /**
+     * Cambia el nivel de Speed.
+     *
+     * @param valor el nivel nuevo, de 1 a 10
+     * @throws DOPOSoccerException si el nivel no está entre 1 y 10
+     */
+    public void setSpeed(int valor) throws DOPOSoccerException {
+<span class="fc" id="L79">        poner(SPEED, valor);</span>
+<span class="fc" id="L80">    }</span>
+
+    /**
+     * Cambia el nivel de Kick.
+     *
+     * @param valor el nivel nuevo, de 1 a 10
+     * @throws DOPOSoccerException si el nivel no está entre 1 y 10
+     */
+    public void setKick(int valor) throws DOPOSoccerException {
+<span class="fc" id="L89">        poner(KICK, valor);</span>
+<span class="fc" id="L90">    }</span>
+
+    /**
+     * Cambia el nivel de Jump.
+     *
+     * @param valor el nivel nuevo, de 1 a 10
+     * @throws DOPOSoccerException si el nivel no está entre 1 y 10
+     */
+    public void setJump(int valor) throws DOPOSoccerException {
+<span class="fc" id="L99">        poner(JUMP, valor);</span>
+<span class="fc" id="L100">    }</span>
+
+    /**
+     * Cambia el nivel de Survival.
+     *
+     * @param valor el nivel nuevo, de 1 a 10
+     * @throws DOPOSoccerException si el nivel no está entre 1 y 10
+     */
+    public void setSurvival(int valor) throws DOPOSoccerException {
+<span class="fc" id="L109">        poner(SURVIVAL, valor);</span>
+<span class="fc" id="L110">    }</span>
+
+    /**
+     * El nivel de Speed.
+     *
+     * @return el nivel
+     */
+    public int getSpeed() {
+<span class="fc" id="L118">        return niveles.get(SPEED);</span>
+    }
+
+    /**
+     * El nivel de Kick.
+     *
+     * @return el nivel
+     */
+    public int getKick() {
+<span class="fc" id="L127">        return niveles.get(KICK);</span>
+    }
+
+    /**
+     * El nivel de Jump.
+     *
+     * @return el nivel
+     */
+    public int getJump() {
+<span class="fc" id="L136">        return niveles.get(JUMP);</span>
+    }
+
+    /**
+     * El nivel de Survival.
+     *
+     * @return el nivel
+     */
+    public int getSurvival() {
+<span class="fc" id="L145">        return niveles.get(SURVIVAL);</span>
+    }
+
+    /**
+     * Los nombres de las cuatro estadísticas, en orden.
+     *
+     * @return la lista de nombres
+     */
+    public List&lt;String&gt; getNombres() {
+<span class="nc" id="L154">        return new ArrayList&lt;&gt;(niveles.keySet());</span>
+    }
+
+    /**
+     * El nivel de una estadística.
+     *
+     * @param nombre el nombre de la estadística
+     * @return el nivel
+     * @throws DOPOSoccerException si la estadística no existe
+     */
+    public int getNivel(String nombre) throws DOPOSoccerException {
+<span class="fc" id="L165">        Integer nivel = niveles.get(nombre);</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        if (nivel == null) {</span>
+<span class="fc" id="L167">            throw new DOPOSoccerException(DOPOSoccerException.ESTADISTICA_DESCONOCIDA);</span>
+        }
+<span class="fc" id="L169">        return nivel;</span>
+    }
+
+    /**
+     * Dice si una estadística ya llegó al nivel 10.
+     *
+     * @param nombre el nombre de la estadística
+     * @return true si ya no se puede subir
+     * @throws DOPOSoccerException si la estadística no existe
+     */
+    public boolean estaAlMaximo(String nombre) throws DOPOSoccerException {
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        return getNivel(nombre) == MAXIMO;</span>
+    }
+
+    /**
+     * Sube un nivel una estadística.
+     *
+     * @param nombre el nombre de la estadística
+     * @throws DOPOSoccerException si no existe o ya está en 10
+     */
+    public void subir(String nombre) throws DOPOSoccerException {
+<span class="fc" id="L190">        poner(nombre, getNivel(nombre) + 1);</span>
+<span class="fc" id="L191">    }</span>
+
+    private double multiplicador(String nombre) {
+<span class="fc" id="L194">        return 1 + 0.10 * (niveles.get(nombre) - 1);</span>
+    }
+
+    private void poner(String nombre, int valor) throws DOPOSoccerException {
+<span class="fc" id="L198">        validar(valor);</span>
+<span class="fc" id="L199">        niveles.put(nombre, valor);</span>
+<span class="fc" id="L200">    }</span>
+
+    private void validar(int valor) throws DOPOSoccerException {
+<span class="fc bfc" id="L203" title="All 4 branches covered.">        if (valor &lt; MINIMO || valor &gt; MAXIMO) {</span>
+<span class="fc" id="L204">            throw new DOPOSoccerException(DOPOSoccerException.ESTADISTICA_FUERA_DE_RANGO);</span>
+        }
+<span class="fc" id="L206">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

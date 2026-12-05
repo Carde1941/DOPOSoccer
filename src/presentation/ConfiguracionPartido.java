@@ -10,10 +10,10 @@ import domain.DOPOSoccerException;
 public class ConfiguracionPartido {
     private String personaje1;
     private String personaje2;
-    private String tipo = "Por tiempo";
+    private String tipo;
     private String maquina;
     private int ladoMaquina;
-    private int cantidad = 2;
+    private int cantidad;
     private int ancho = 1024;
     private int alto = 576;
 
